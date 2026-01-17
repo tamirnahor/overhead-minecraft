@@ -1,0 +1,15 @@
+name: OverheadCursor
+version: 1.0.0
+main: com.englishroom.overhead.OverheadCursorPlugin
+api-version: '1.21'
+description: Display custom text above players when looked at by OP viewers
+
+commands:
+  overhead:
+    description: Manage overhead text display
+    usage: |
+      /overhead on - Enable overhead view mode
+      /overhead off - Disable overhead view mode
+      /overhead set <player> "<text>" - Set overhead text for a player
+      /overhead remove <player> - Remove overhead text for a player
+
