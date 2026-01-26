@@ -1,0 +1,131 @@
+# OverheadCursor Plugin - Project Rules
+
+## Current Version
+**Version: 5.26.0**
+
+## ⚠️ MANDATORY: After confirmation, Version Bump on ANY Code Change
+**ALWAYS bump the version when making ANY modifications to the codebase.**
+This ensures the user can identify which JAR has the latest changes.
+
+When incrementing version, update BOTH files:
+1. `build.gradle` - line 6: `version = 'X.Y.Z'`
+2. `src/main/resources/plugin.yml` - line 2: `version: X.Y.Z`
+
+After making changes:
+1. Bump version in both files above
+2. **ASK the user** if they want to build the JAR (don't auto-run `./build.sh`)
+3. Only run `./build.sh` after user confirms
+
+## Server Environment
+- **Server**: Paper 1.21.11 (API: 1.21.11-R0.1-SNAPSHOT)
+- **Java**: 21
+- **Deploy Path**: `/home/container/plugins/`
+- **JAR Name**: `OverheadCursor-{version}.jar`
+- **File Access**: User has access to server file manager via hosting panel (can edit configs directly)
+
+## Related Plugins on Server
+- Essentials
+- FastAsyncWorldEdit (FAWE)
+- LuckPerms
+- Multiverse (Core, Inventories, NetherPortals, Portals)
+- WorldGuard
+- **OpenAudioMc** (Voice Chat) - See `docs/OPENAUDIOMC_COMMANDS.md` for command reference
+
+## OpenAudioMc Integration
+- **Local Command Reference**: `docs/OPENAUDIOMC_COMMANDS.md`
+- **Local Config Reference**: `docs/OPENAUDIOMC_CONFIG_REFERENCE.yml`
+- **Server Config Location**: `/home/container/plugins/OpenAudioMc/config.yml`
+- **Official Docs**: https://openaudiomc.net/docs
+
+### OpenAudioMc Documentation Links
+- **Basic Installation**: https://openaudiomc.net/docs/basic-installation
+- **Permissions**: https://openaudiomc.net/docs/permissions
+- **Selectors**: https://openaudiomc.net/docs/selectors
+
+### Proximity Voice Chat Docs
+- **Voice Chat Channels**: https://openaudiomc.net/docs/voice-chat-channels
+- **Voice Chat Filters**: https://openaudiomc.net/docs/voice-chat-filters
+- **Voice Chat Moderation**: https://openaudiomc.net/docs/voicechat_moderation
+
+### Audio Playback Docs
+- **Play Command**: https://openaudiomc.net/docs/play-command
+- **Stop Command**: https://openaudiomc.net/docs/stop-command
+- **Region Command**: https://openaudiomc.net/docs/region-command
+- **Speaker Command**: https://openaudiomc.net/docs/speaker-command
+
+### Technical/Advanced
+- **Java API Reference**: https://openaudiomc.net/docs/java-api-reference
+- **Client Deployments**: https://openaudiomc.net/docs/client-deployments
+
+### Key Commands
+- `/openaudiomc voice [extend|mod|inspect]` - Voice chat control
+- `/openaudiomc clients` - List connected clients
+- `/audio` - Player command to connect to voice
+
+### Execute from Plugin
+```java
+Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "openaudiomc voice mod");
+```
+
+## Build Instructions
+```bash
+./build.sh
+```
+Or directly:
+```bash
+./gradlew build --no-daemon
+```
+
+Output JAR location: `build/libs/OverheadCursor-{version}.jar`
+
+## Version Bump Checklist
+When asked to create a new version:
+1. Increment version in `build.gradle`
+2. Increment version in `src/main/resources/plugin.yml` (keep them in sync!)
+3. **Ask user**: "Ready to build the JAR? Run `./build.sh`?"
+4. Only after confirmation: run `./build.sh` → JAR appears in `build/libs/`
+
+## Important Notes
+- Always use Java 21 (Homebrew: `brew --prefix openjdk@21`)
+- The JAR shades Gson - no external dependencies needed
+- api-version in plugin.yml should stay at '1.21' (minimum compatibility)
+
+## Paper API Documentation References
+When helping with this plugin, reference these official Paper resources:
+
+- **Paper Javadoc (1.21.1)**: https://jd.papermc.io/paper/1.21.1/
+- **Paper Development Guide**: https://docs.papermc.io/paper/dev
+- **Paper API Guide**: https://docs.papermc.io/paper/dev/api
+- **Event API**: https://docs.papermc.io/paper/dev/api/event-api/event-listeners
+- **Command API**: https://docs.papermc.io/paper/dev/api/command-api/basics
+- **Entity API**: https://docs.papermc.io/paper/dev/api/entity-api/entity-teleport
+- **Component API (Adventure)**: https://docs.papermc.io/paper/dev/api/component-api/introduction
+- **PDC (Persistent Data)**: https://docs.papermc.io/paper/dev/api/pdc
+- **Schedulers**: https://docs.papermc.io/paper/dev/api/scheduler
+- **Plugin Lifecycle**: https://docs.papermc.io/paper/dev/api/lifecycle
+
+### Key Paper 1.21 Changes
+- Uses Adventure API for text components (not legacy ChatColor)
+- Paper-specific async events and schedulers
+- Enhanced entity API with teleportation flags
+- Registry API for custom items/blocks
+
+### Common Imports for This Plugin
+```java
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.plugin.java.JavaPlugin;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+```
+
+### ⚠️ Paper API Best Practices (MUST FOLLOW)
+- **Use interfaces only** - Never use implementation classes (those starting with "Simple" or "Craft")
+- **Don't extend Bukkit interfaces** unless designed for it (like `BukkitRunnable`)
+- **Don't construct events manually** - Use Paper's event system
+- **Avoid enum assumptions** on `Keyed` enums - they may become registry-based
+- **Use Adventure API** for text - not legacy `ChatColor`
+- **Async tasks** - Use Paper's async scheduler for non-blocking operations
+

@@ -1,0 +1,71 @@
+{
+  "title": "לוח צלילים",
+  "rows": 6,
+  "sounds": [
+    {
+      "id": "boss_1",
+      "name": "Boss 1",
+      "sound": "minecraft:english_room.boss_1",
+      "icon": "MUSIC_DISC_11",
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    {
+      "id": "dramatic_vine",
+      "name": "Dramatic Vine",
+      "sound": "minecraft:english_room.dramatic_vine",
+      "icon": "VINE",
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    {
+      "id": "impostor",
+      "name": "Impostor",
+      "sound": "minecraft:english_room.impostor",
+      "icon": "PLAYER_HEAD",
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    {
+      "id": "intro",
+      "name": "Intro",
+      "sound": "minecraft:english_room.intro",
+      "icon": "JUKEBOX",
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    {
+      "id": "trophy_1",
+      "name": "Trophy 1",
+      "sound": "minecraft:english_room.trophy_1",
+      "icon": "GOLD_INGOT",
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    {
+      "id": "undertaker_bell",
+      "name": "Undertaker Bell",
+      "sound": "minecraft:english_room.undertaker_bell",
+      "icon": "BELL",
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    {
+      "id": "violin_screech",
+      "name": "Violin Screech",
+      "sound": "minecraft:english_room.violin_screech",
+      "icon": "NOTE_BLOCK",
+      "volume": 1.0,
+      "pitch": 1.0
+    },
+    {
+      "id": "workout_1",
+      "name": "Workout 1",
+      "sound": "minecraft:english_room.workout_1",
+      "icon": "NETHERITE_BOOTS",
+      "volume": 1.0,
+      "pitch": 1.0
+    }
+  ]
+}
+

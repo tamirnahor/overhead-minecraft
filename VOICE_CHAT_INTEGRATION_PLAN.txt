@@ -1,0 +1,459 @@
+================================================================================
+     VOICE CHAT INTEGRATION PLAN FOR OVERHEAD EDUCATIONAL SERVER
+                      MULTI-LESSON CLASSROOM SYSTEM
+================================================================================
+
+Created: January 24, 2026
+Updated: January 24, 2026 (Revised for multi-lesson concurrent system)
+
+================================================================================
+                         USE CASE REQUIREMENTS
+================================================================================
+
+YOUR SYSTEM:
+- Multiple lessons running SIMULTANEOUSLY on the same server
+- Each lesson has 1 teacher + 1-50 students
+- Each lesson is identified by a lesson ID (used with /lesson start <id>)
+- Teachers need FULL control over who can speak in their lesson
+
+VOICE CONTROL REQUIREMENTS:
+┌────────────────────────────────────────────────────────────────────────────┐
+│  1. MUTE ALL STUDENTS                                                       │
+│     - Default state when lesson starts                                      │
+│     - Only teacher can speak                                                │
+│     - Students can HEAR but not SPEAK                                       │
+├────────────────────────────────────────────────────────────────────────────┤
+│  2. "התלמיד הבא" (NEXT STUDENT)                                            │
+│     - Allow ONLY the selected student to speak                              │
+│     - All other students remain muted                                       │
+│     - Teacher can always speak                                              │
+├────────────────────────────────────────────────────────────────────────────┤
+│  3. FREE DISCUSSION MODE                                                    │
+│     - Teacher enables all students to speak                                 │
+│     - Normal voice chat within the lesson channel                           │
+├────────────────────────────────────────────────────────────────────────────┤
+│  4. LESSON END                                                              │
+│     - Students return to normal PROXIMITY voice chat                        │
+│     - Can talk to verified players nearby                                   │
+├────────────────────────────────────────────────────────────────────────────┤
+│  5. EASY CONNECTION                                                         │
+│     - GUI-based voice connection (not chat click)                           │
+│     - Auto-prompt for verified players on join                              │
+└────────────────────────────────────────────────────────────────────────────┘
+
+================================================================================
+                         SOLUTION ARCHITECTURE
+================================================================================
+
+PRIMARY APPROACH: Voice Chat Channels + Custom Plugin Integration
+
+Each lesson gets its own ISOLATED VOICE CHANNEL:
+- lesson_<lessonId>  (e.g., lesson_12345)
+- Channel is created when /lesson start <id> runs
+- Channel is deleted when lesson ends
+- Only teacher + enrolled students can hear/speak in the channel
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                         LESSON VOICE FLOW                                   │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│  [Player Joins Server]                                                      │
+│         │                                                                   │
+│         ▼                                                                   │
+│  [Voice Connection GUI] ──► Opens browser / connects to voice               │
+│         │                                                                   │
+│         ▼                                                                   │
+│  [PROXIMITY VOICE CHAT] ◄──────────────────────────────────────────┐       │
+│         │                                             (lesson ends) │       │
+│         │ /lesson start <id>                                        │       │
+│         ▼                                                           │       │
+│  [JOIN LESSON CHANNEL: lesson_<id>]                                 │       │
+│         │                                                           │       │
+│         ├── Students: MUTED by default                              │       │
+│         │                                                           │       │
+│         ├── Teacher: Can always speak                               │       │
+│         │                                                           │       │
+│         ├── "התלמיד הבא" → Selected student UNMUTED                │       │
+│         │                                                           │       │
+│         ├── "Free Discussion" → All students UNMUTED                │       │
+│         │                                                           │       │
+│         ▼                                                           │       │
+│  [LESSON ENDS] ─────────────────────────────────────────────────────┘       │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+================================================================================
+                    OpenAudioMc FEATURES TO USE
+================================================================================
+
+1. VOICE CHAT CHANNELS (Primary)
+   - /channel create <name> - Create lesson channel
+   - /channel join <name> - Join lesson channel
+   - /channel leave - Leave channel (return to proximity)
+   - /channel invite <player> - Invite specific player
+   - Channels are ISOLATED - students in lesson A can't hear lesson B
+
+2. MODERATION MODE
+   - /openaudiomc voice mod - Teacher monitors silently
+   - /openaudiomc voice inspect <player> - Manage individual students
+
+3. STATIC CHANNELS (Alternative)
+   - Pre-configured channels in config with permissions
+   - Good for recurring lessons with fixed groups
+
+4. VOICE FILTERS (Config-based)
+   - vc-filter.require-no-channel: true
+   - Players in channels don't hear proximity chat
+   - Keeps lessons isolated
+
+================================================================================
+               IMPLEMENTATION APPROACH - TWO OPTIONS
+================================================================================
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│  OPTION A: COMMAND-BASED (Simpler, uses existing commands)                  │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+How it works:
+- Your plugin executes OpenAudioMc commands via Bukkit.dispatchCommand()
+- Uses /channel commands to manage lesson voice groups
+- Uses permissions to control who can speak
+
+PROS:
+✅ No Java API dependency
+✅ Works with existing OpenAudioMc features
+✅ Easier to implement and maintain
+
+CONS:
+⚠️ Less granular mic control (can't mute individual mics easily)
+⚠️ Relies on channel system which may not support per-player muting
+
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│  OPTION B: JAVA API INTEGRATION (More control, requires API)                │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+How it works:
+- Add OpenAudioMc as a dependency
+- Use their Java API for programmatic control
+- Direct access to VoicechatService, ClientConnection, etc.
+
+PROS:
+✅ Full programmatic control
+✅ Can mute/unmute individual players
+✅ Can create/manage channels dynamically
+✅ Better integration with your lesson system
+
+CONS:
+⚠️ Requires API dependency in build.gradle
+⚠️ More complex implementation
+⚠️ API changes may break your code
+
+RECOMMENDATION: Start with OPTION A to test the channel system, then migrate
+to OPTION B if you need more granular control.
+
+================================================================================
+               OPTION A: COMMAND-BASED IMPLEMENTATION
+================================================================================
+
+STEP 1: CONFIG CHANGES
+--------------------------------------------------------------
+Edit /home/container/plugins/OpenAudioMc/config.yml:
+
+# Ensure channel command is enabled
+options:
+  enable-channel-command: true
+  
+# Voice filter to separate channel users from proximity
+vc-filter:
+  require-no-channel: true    # IMPORTANT: Channel users don't hear proximity
+
+
+STEP 2: LESSON START LOGIC
+--------------------------------------------------------------
+When /lesson start <id> is executed:
+
+// In your LessonManager.java:
+public void startLesson(String lessonId, Player teacher, List<Player> students) {
+    // 1. Create lesson channel (teacher creates it, becomes owner)
+    // The teacher needs to run this command as the channel creator
+    Bukkit.dispatchCommand(teacher, "channel create lesson_" + lessonId);
+    
+    // 2. Teacher joins the channel automatically (as creator)
+    
+    // 3. Invite all students to the channel
+    for (Player student : students) {
+        // Invite student - they'll receive a clickable message
+        Bukkit.dispatchCommand(teacher, "channel invite " + student.getName());
+    }
+    
+    // 4. Store lesson voice state
+    lessonVoiceState.put(lessonId, new VoiceState(teacher, students, false));
+    
+    // Note: By default, students CAN speak in channel
+    // For muting, we need to use a different approach (see below)
+}
+
+
+STEP 3: STUDENT MIC CONTROL (Challenge)
+--------------------------------------------------------------
+OpenAudioMc channels don't have built-in per-player mute functionality.
+
+WORKAROUND OPTIONS:
+
+A) PERMISSION-BASED MUTING:
+   - Create permission: voicechat.speak.lesson.<lessonId>
+   - Only players with this permission can transmit audio
+   - Grant/revoke via LuckPerms when "התלמיד הבא" is clicked
+   
+   // Grant speaking permission to selected student
+   Bukkit.dispatchCommand(Bukkit.getConsoleSender(),
+       "lp user " + student.getName() + " permission set voicechat.speak true");
+   
+   // Revoke when done
+   Bukkit.dispatchCommand(Bukkit.getConsoleSender(),
+       "lp user " + student.getName() + " permission unset voicechat.speak");
+
+B) SEPARATE CHANNELS FOR SPEAKERS:
+   - Create 2 channels per lesson: lesson_<id>_listen and lesson_<id>_speak
+   - Students in _listen can hear but not transmit
+   - Move students to _speak channel when it's their turn
+   
+C) RELY ON CLIENT-SIDE MUTE:
+   - Students self-mute via web client
+   - Teacher reminds them to mute/unmute
+   - Less automated but simpler
+
+
+STEP 4: LESSON END LOGIC
+--------------------------------------------------------------
+When lesson ends:
+
+public void endLesson(String lessonId) {
+    VoiceState state = lessonVoiceState.get(lessonId);
+    
+    // 1. Remove all students from channel
+    for (Player student : state.getStudents()) {
+        // Student leaves channel, returns to proximity
+        Bukkit.dispatchCommand(student, "channel leave");
+    }
+    
+    // 2. Teacher leaves channel
+    Bukkit.dispatchCommand(state.getTeacher(), "channel leave");
+    
+    // 3. Channel gets deleted automatically when empty (if temp channel)
+    // Or delete explicitly if needed
+    
+    lessonVoiceState.remove(lessonId);
+}
+
+================================================================================
+                    GUI-BASED VOICE CONNECTION
+================================================================================
+
+GOAL: Replace chat-click with inventory GUI for voice connection
+
+IMPLEMENTATION:
+--------------------------------------------------------------
+
+Create a VoiceConnectionGUI that opens when:
+1. Player joins server (if verified)
+2. Player runs /audio
+3. Player clicks NPC or sign
+
+// VoiceConnectionGUI.java
+public class VoiceConnectionGUI {
+    
+    public static void open(Player player) {
+        Inventory gui = Bukkit.createInventory(null, 9, 
+            Component.text("🎤 התחבר לצ'אט קולי"));
+        
+        // Green glass - Connect button
+        ItemStack connectButton = new ItemStack(Material.LIME_STAINED_GLASS_PANE);
+        ItemMeta meta = connectButton.getItemMeta();
+        meta.displayName(Component.text("לחץ להתחברות לקול")
+            .color(NamedTextColor.GREEN)
+            .decorate(TextDecoration.BOLD));
+        meta.lore(Arrays.asList(
+            Component.text("יפתח חלון בדפדפן").color(NamedTextColor.GRAY),
+            Component.text("אשר הרשאת מיקרופון").color(NamedTextColor.GRAY)
+        ));
+        connectButton.setItemMeta(meta);
+        
+        gui.setItem(4, connectButton);
+        player.openInventory(gui);
+    }
+}
+
+// Handle click event:
+@EventHandler
+public void onInventoryClick(InventoryClickEvent event) {
+    if (event.getView().title().equals(Component.text("🎤 התחבר לצ'אט קולי"))) {
+        event.setCancelled(true);
+        Player player = (Player) event.getWhoClicked();
+        
+        // Execute /audio command for the player
+        player.performCommand("audio");
+        player.closeInventory();
+    }
+}
+
+AUTO-PROMPT ON JOIN:
+--------------------------------------------------------------
+
+// In your PlayerJoinListener:
+@EventHandler
+public void onPlayerJoin(PlayerJoinEvent event) {
+    Player player = event.getPlayer();
+    
+    // Check if verified player
+    if (isVerifiedPlayer(player)) {
+        // Delay to let them load in
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            // Open voice connection GUI
+            VoiceConnectionGUI.open(player);
+        }, 60L); // 3 seconds delay
+    }
+}
+
+================================================================================
+              INTEGRATION WITH YOUR EXISTING LESSON SYSTEM
+================================================================================
+
+Your existing commands: /lesson start <id> next <group>
+
+MODIFIED FLOW:
+--------------------------------------------------------------
+
+/lesson start <id>:
+1. Normal lesson start logic
+2. Create voice channel: lesson_<id>
+3. Auto-invite all students in lesson
+4. Put teacher in moderation mode
+5. Default: All students muted (speaker permission revoked)
+
+/lesson next <group>:
+1. Normal "next student" logic  
+2. Revoke previous speaker's permission
+3. Grant current speaker's permission
+4. Notify student they can speak
+
+LESSON GUI VOICE CONTROLS:
+--------------------------------------------------------------
+
+Add to your existing lesson management GUI:
+
+Slot 37: [🔇] Mute All Students
+         → Revoke voicechat.speak from all students
+         
+Slot 38: [🔊] Free Discussion
+         → Grant voicechat.speak to all students
+         
+Slot 39: [🎤] Current Speaker: <name>
+         → Shows who can currently speak
+         
+Slot 40: [📋] Voice Status
+         → Shows # connected to voice
+
+================================================================================
+                    RESEARCH NEEDED / UNKNOWNS
+================================================================================
+
+THINGS TO VERIFY BY TESTING:
+--------------------------------------------------------------
+
+1. [ ] Can /channel create be executed via dispatchCommand?
+2. [ ] Does channel creator become moderator automatically?
+3. [ ] Can we kick players from channels programmatically?
+4. [ ] Does require-no-channel filter work as expected?
+5. [ ] Can we use permissions to control who can transmit audio?
+6. [ ] What happens when channel owner disconnects?
+
+QUESTIONS FOR OpenAudioMc DISCORD:
+--------------------------------------------------------------
+
+1. "How to mute individual players within a voice channel?"
+2. "Is there a Java API method to control player microphone state?"
+3. "Can channel owners ban/mute specific members?"
+4. "Is there a way to make a channel 'listen-only' for students?"
+
+JAVA API EXPLORATION:
+--------------------------------------------------------------
+
+If command-based approach is insufficient, explore:
+- OpenAudioMc Maven/Gradle dependency
+- VoicechatService API
+- ClientConnection.setMicrophoneMuted() (if exists)
+- Channel.addMember() / Channel.removeMember()
+
+Documentation: https://openaudiomc.net/docs/java-api-reference
+
+================================================================================
+                         NEXT STEPS (PRIORITY ORDER)
+================================================================================
+
+IMMEDIATE (Today):
+[ ] 1. Test /channel create in-game
+[ ] 2. Test /channel invite with another player
+[ ] 3. Verify channel isolation works (can't hear other channels)
+[ ] 4. Test channel leave → returns to proximity
+
+SHORT-TERM (This Week):
+[ ] 5. Test require-no-channel filter
+[ ] 6. Explore if permissions can control audio transmission
+[ ] 7. Ask on OpenAudioMc Discord about mic muting
+[ ] 8. Create VoiceConnectionGUI
+
+MEDIUM-TERM (Next Week):
+[ ] 9. Integrate voice channel creation into /lesson start
+[ ] 10. Implement "התלמיד הבא" voice control
+[ ] 11. Add voice controls to lesson GUI
+[ ] 12. Test with real students
+
+================================================================================
+                         FALLBACK PLAN
+================================================================================
+
+If OpenAudioMc channels don't support the mic control you need:
+
+ALTERNATIVE 1: Student Self-Mute Protocol
+- Establish classroom rule: Students stay self-muted
+- Teacher says "Yossi, unmute and answer"
+- Simple but relies on student compliance
+
+ALTERNATIVE 2: Discord/External Voice
+- Use Discord voice channels controlled by bots
+- Integrate via Discord API
+- More complex but full control
+
+ALTERNATIVE 3: Simple Voice Chat Mod
+- Use Simple Voice Chat (requires client mod)
+- Has better server-side control
+- But requires students to install mod
+
+ALTERNATIVE 4: Custom WebRTC Solution
+- Build custom voice system
+- Maximum control
+- But significant development effort
+
+================================================================================
+                         QUICK REFERENCE
+================================================================================
+
+CHANNEL COMMANDS (to test):
+/channel create lesson_test     # Create a test channel
+/channel invite <player>        # Invite player to your channel
+/channel join lesson_test       # Join an existing channel
+/channel leave                  # Leave channel → proximity
+/channel list                   # List available channels
+
+MODERATION COMMANDS:
+/openaudiomc voice mod          # Enter silent monitoring mode
+/openaudiomc voice inspect <p>  # Manage specific player
+/openaudiomc clients            # See connected players
+
+PERMISSION COMMANDS (LuckPerms):
+/lp user <name> permission set voicechat.speak true
+/lp user <name> permission unset voicechat.speak
+
+================================================================================

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ברוכים הבאים למסע האומץ!</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+            background-color: #f0f4f8;
+            margin: 0;
+            padding: 20px;
+            direction: rtl;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+        }
+        .header {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a855f7 100%);
+            padding: 50px 30px;
+            text-align: center;
+        }
+        .header h1 {
+            color: white;
+            margin: 0;
+            font-size: 32px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        .header .subtitle {
+            color: rgba(255,255,255,0.95);
+            margin-top: 15px;
+            font-size: 18px;
+            font-weight: 500;
+        }
+        .header .emoji {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+        .content {
+            padding: 40px 30px;
+        }
+        .greeting {
+            font-size: 22px;
+            color: #1e293b;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        .message {
+            color: #475569;
+            line-height: 1.9;
+            font-size: 16px;
+            margin-bottom: 25px;
+        }
+        .highlight-box {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            border-radius: 16px;
+            padding: 25px;
+            margin: 25px 0;
+            border-right: 5px solid #6366f1;
+        }
+        .highlight-box h3 {
+            color: #6366f1;
+            margin: 0 0 15px 0;
+            font-size: 18px;
+        }
+        .info-item {
+            display: flex;
+            margin-bottom: 12px;
+            align-items: center;
+        }
+        .info-label {
+            color: #64748b;
+            min-width: 110px;
+            font-size: 14px;
+        }
+        .info-value {
+            color: #1e293b;
+            font-weight: 600;
+            font-size: 15px;
+        }
+        .cta-section {
+            text-align: center;
+            margin: 35px 0;
+        }
+        .cta-button {
+            display: inline-block;
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            color: white;
+            text-decoration: none;
+            padding: 18px 45px;
+            border-radius: 30px;
+            font-size: 18px;
+            font-weight: bold;
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+            transition: transform 0.2s;
+        }
+        .cta-button:hover {
+            transform: translateY(-2px);
+        }
+        .cta-description {
+            color: #64748b;
+            font-size: 14px;
+            margin-top: 12px;
+        }
+        .features {
+            margin: 30px 0;
+        }
+        .feature {
+            display: flex;
+            margin-bottom: 18px;
+            align-items: flex-start;
+        }
+        .feature-icon {
+            font-size: 24px;
+            margin-left: 15px;
+            flex-shrink: 0;
+        }
+        .feature-text h4 {
+            color: #1e293b;
+            margin: 0 0 5px 0;
+            font-size: 16px;
+        }
+        .feature-text p {
+            color: #64748b;
+            margin: 0;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .support-box {
+            background: #f0fdf4;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            margin-top: 25px;
+            border: 1px solid #bbf7d0;
+        }
+        .support-box p {
+            color: #166534;
+            margin: 0;
+            font-size: 15px;
+        }
+        .footer {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            padding: 30px;
+            text-align: center;
+        }
+        .footer .brand {
+            color: #6366f1;
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+        .footer .tagline {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+        .footer .partnership {
+            color: #94a3b8;
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+        .footer .contact {
+            color: #64748b;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="emoji">🎉</div>
+            <h1>ברוכים הבאים למסע האומץ!</h1>
+            <div class="subtitle">Quest of Courage</div>
+        </div>
+        
+        <div class="content">
+            <div class="greeting">שלום להורי {{overhead_name}}! 👋</div>
+            
+            <div class="message">
+                אנחנו שמחים לבשר שההרשמה של {{overhead_name}} הושלמה בהצלחה!
+                <br><br>
+                מסע האומץ הוא שרת מיינקראפט ייחודי שמעצים ילדים ומלמד הורים כלי הדרכת הורים, 
+                בהנחיית מומחה ההעצמה לילדים <strong>תמיר נהור</strong>.
+            </div>
+            
+            <div class="highlight-box">
+                <h3>📋 פרטי החשבון</h3>
+                <div class="info-item">
+                    <span class="info-label">שם הילד/ה:</span>
+                    <span class="info-value">{{overhead_name}}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">שם משתמש:</span>
+                    <span class="info-value">{{username}}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">סטטוס:</span>
+                    <span class="info-value">✓ מאושר ופעיל</span>
+                </div>
+            </div>
+            
+            <div class="features">
+                <div class="feature">
+                    <span class="feature-icon">🎮</span>
+                    <div class="feature-text">
+                        <h4>משחק עם משמעות</h4>
+                        <p>שילוב ייחודי של משחק, למידה והנאה בסביבה בטוחה ומפוקחת</p>
+                    </div>
+                </div>
+                <div class="feature">
+                    <span class="feature-icon">💪</span>
+                    <div class="feature-text">
+                        <h4>בניית אומץ וביטחון עצמי</h4>
+                        <p>הילדים צוברים "מטבעות אומץ" ומתפתחים דרך אתגרים מהנים</p>
+                    </div>
+                </div>
+                <div class="feature">
+                    <span class="feature-icon">📊</span>
+                    <div class="feature-text">
+                        <h4>מעקב התקדמות</h4>
+                        <p>עקבו אחרי ההתפתחות של הילד/ה דרך הדשבורד האישי</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="cta-section">
+                <a href="{{dashboard_url}}" class="cta-button">
+                    📖 צפייה בדשבורד האישי
+                </a>
+                <div class="cta-description">
+                    עקבו אחרי ההתקדמות וההישגים של {{overhead_name}}
+                </div>
+            </div>
+            
+            <div class="support-box">
+                <p>
+                    💬 שאלות? צרו קשר בוואטסאפ או השיבו למייל זה
+                </p>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <div class="brand">Future Academy - אקדמית גיבורי העתיד</div>
+            <div class="tagline">העצמה לילדים והורים</div>
+            <div class="partnership">בשיתוף אינגליש רום בע"מ - המקום של הילדים</div>
+            <div class="contact">
+                תמיר נהור | 058-6210995 (וואטסאפ בלבד)
+                <br>
+                www.futureacademy.co.il
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+

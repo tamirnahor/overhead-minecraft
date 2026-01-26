@@ -1,0 +1,695 @@
+================================================================================
+              INCOMING WEBHOOK SYSTEM - IMPLEMENTED ✓
+                           OverheadCursor Plugin v5.34.0
+================================================================================
+
+STATUS: IMPLEMENTED
+DATE: January 2026
+
+FILES CREATED:
+  • src/main/java/com/englishroom/overhead/webhook/WebhookServer.java
+  • src/main/java/com/englishroom/overhead/webhook/WebhookHandler.java
+  • src/main/java/com/englishroom/overhead/webhook/WebhookPayload.java
+  • src/main/java/com/englishroom/overhead/webhook/WebhookResponse.java
+  • src/main/java/com/englishroom/overhead/webhook/WebhookConfig.java
+  • src/main/java/com/englishroom/overhead/webhook/WebhookFunction.java
+  • src/main/java/com/englishroom/overhead/webhook/WebhookFunctionRegistry.java
+  • src/main/java/com/englishroom/overhead/webhook/ExternalQuestManager.java
+  • src/main/java/com/englishroom/overhead/webhook/RewardChestService.java
+  • src/main/java/com/englishroom/overhead/webhook/RewardDeliveryService.java
+  • src/main/java/com/englishroom/overhead/webhook/functions/CourageQuestCompletedFunction.java
+  • src/main/java/com/englishroom/overhead/webhook/functions/GiveCoinsFunction.java
+  • src/main/java/com/englishroom/overhead/webhook/functions/SendMessageFunction.java
+
+FILES MODIFIED:
+  • src/main/java/com/englishroom/overhead/OverheadCursorPlugin.java
+  • src/main/java/com/englishroom/overhead/book/BookGUIManager.java
+
+================================================================================
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+                              SERVER CONFIGURATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+WEBHOOK ENDPOINT:
+  • IP Address:    45.43.163.61
+  • Port:          25811
+  • Full URL:      http://45.43.163.61:25811/api/webhook
+  • Protocol:      HTTP (HTTPS would require reverse proxy)
+
+HOSTING:
+  • Provider:      SparkedHost.us
+  • Node:          ex-par-01 (Paris, France)
+  • Server ID:     ec4a2abc
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+                                  ARCHITECTURE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                         EXTERNAL WORLD                                       │
+│         (CRM/GoHighLevel, n8n, Zapier, Custom Scripts, Website)             │
+└──────────────────────────────┬──────────────────────────────────────────────┘
+                               │ HTTP POST
+                               │ Authorization: Bearer <SECRET_KEY>
+                               ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                      WEBHOOK HTTP SERVER                                     │
+│                    (Java HttpServer on port 25868)                          │
+│                                                                              │
+│   POST /api/webhook                                                         │
+│   ├── Validate Auth Header                                                  │
+│   ├── Parse JSON Payload                                                    │
+│   ├── Rate Limiting Check                                                   │
+│   └── Dispatch to WebhookFunctionRegistry                                   │
+└──────────────────────────────┬──────────────────────────────────────────────┘
+                               │
+                               ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                    WEBHOOK FUNCTION REGISTRY                                 │
+│                                                                              │
+│   ┌─────────────────────┐  ┌─────────────────────┐  ┌───────────────────┐   │
+│   │ courage_quest_      │  │ give_coins          │  │ send_message      │   │
+│   │ completed           │  │                     │  │                   │   │
+│   └─────────────────────┘  └─────────────────────┘  └───────────────────┘   │
+│                                                                              │
+│   ┌─────────────────────┐  ┌─────────────────────┐  ┌───────────────────┐   │
+│   │ set_player_data     │  │ run_command         │  │ send_title        │   │
+│   │                     │  │                     │  │                   │   │
+│   └─────────────────────┘  └─────────────────────┘  └───────────────────┘   │
+└──────────────────────────────┬──────────────────────────────────────────────┘
+                               │
+                               ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                         BUKKIT MAIN THREAD                                   │
+│              (All player interactions scheduled here)                        │
+│                                                                              │
+│   • Quest completion recording                                              │
+│   • CC/Rank updates                                                         │
+│   • Item giving                                                             │
+│   • Player teleportation                                                    │
+│   • Title/Message display                                                   │
+│   • Chest spawning & effects                                                │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+                              NEW FILES TO CREATE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Package: com.englishroom.overhead.webhook
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ FILE                          │ PURPOSE                                      │
+├───────────────────────────────┼──────────────────────────────────────────────┤
+│ WebhookServer.java            │ Manages HttpServer lifecycle (start/stop)    │
+│ WebhookHandler.java           │ Handles HTTP requests, auth, parsing         │
+│ WebhookPayload.java           │ Data class for incoming JSON payloads        │
+│ WebhookResponse.java          │ Standard response format for webhook calls   │
+│ WebhookFunctionRegistry.java  │ Maps function names to implementations       │
+│ WebhookFunction.java          │ Interface for all webhook functions          │
+│ WebhookConfig.java            │ Configuration holder (port, key, etc.)       │
+├───────────────────────────────┼──────────────────────────────────────────────┤
+│ FUNCTIONS SUBPACKAGE:         │                                              │
+│ functions/CourageQuestFunc.java│ Main function: external quest completion    │
+│ functions/GiveCoinsFunc.java  │ Add/remove Courage Coins                     │
+│ functions/SendMessageFunc.java│ Send chat message to player                  │
+│ functions/SendTitleFunc.java  │ Display title screen                         │
+│ functions/SetPlayerDataFunc.java│ Update player data fields                  │
+│ functions/RunCommandFunc.java │ Execute console command (restricted)         │
+└───────────────────────────────┴──────────────────────────────────────────────┘
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+                            PAYLOAD SPECIFICATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+GENERAL PAYLOAD STRUCTURE:
+─────────────────────────────────────────────────────────────────────────────
+{
+  "uuid": "550e8400-e29b-41d4-a716-446655440000",     // REQUIRED - Player UUID
+  "function": "courage_quest_completed",              // REQUIRED - Function name
+  "timestamp": 1706108400000,                         // OPTIONAL - Unix epoch ms
+  
+  // Additional fields based on function...
+}
+
+─────────────────────────────────────────────────────────────────────────────
+FUNCTION: courage_quest_completed
+─────────────────────────────────────────────────────────────────────────────
+PURPOSE: Mark an external quest as completed for a player
+
+{
+  "uuid": "550e8400-e29b-41d4-a716-446655440000",
+  "function": "courage_quest_completed",
+  "quest_id": "goals_setting_parent_help",
+  
+  // OPTIONAL: If omitted, no reward given (just records completion)
+  "reward_style": "students_rtp_chest",     // See reward styles below
+  
+  // OPTIONAL: Items to give (only if reward_style specified)
+  "reward_items": [
+    { "item": "golden_apple", "amount": 2 },
+    { "item": "iron_sword", "amount": 1 },
+    { "item": "custom:heros_breath_wind_charge", "amount": 10 },
+    { "item": "CC", "amount": 5 }
+  ],
+  
+  // OPTIONAL: Message to display to player (Hebrew supported)
+  "message": "ההורה שלך עזר לך להשיג את האתגר!"
+}
+
+REWARD STYLES:
+  • "instant"              - Items go directly to inventory, simple message
+  • "students_rtp_chest"   - RTP in students world, spawn chest with items
+  • "notification_only"    - Just notification, claim later via GUI
+  • "delayed"              - Queue for next login (if player offline)
+
+─────────────────────────────────────────────────────────────────────────────
+FUNCTION: give_coins
+─────────────────────────────────────────────────────────────────────────────
+{
+  "uuid": "550e8400-e29b-41d4-a716-446655440000",
+  "function": "give_coins",
+  "amount": 100,                      // Can be negative to remove
+  "reason": "Purchased via website",  // OPTIONAL - for logging
+  "notify": true                      // OPTIONAL - show title/sound to player
+}
+
+─────────────────────────────────────────────────────────────────────────────
+FUNCTION: send_message
+─────────────────────────────────────────────────────────────────────────────
+{
+  "uuid": "550e8400-e29b-41d4-a716-446655440000",
+  "function": "send_message",
+  "message": "§aהודעה מהמערכת!",
+  "type": "chat"                      // "chat" | "actionbar" | "title"
+}
+
+─────────────────────────────────────────────────────────────────────────────
+FUNCTION: set_player_data
+─────────────────────────────────────────────────────────────────────────────
+{
+  "uuid": "550e8400-e29b-41d4-a716-446655440000",
+  "function": "set_player_data",
+  "field": "email",                   // email | phone | birthdate | client_status | verified
+  "value": "parent@example.com"
+}
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+                           EXTERNAL QUEST SYSTEM
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+CONCEPT: Quests that are completed outside the game (via parent help, 
+website interactions, CRM workflows, etc.) but still tracked and 
+rewarded in-game.
+
+NEW STORAGE REQUIRED:
+─────────────────────────────────────────────────────────────────────────────
+
+File: plugins/OverheadCursor/external_quests.yml
+─────────────────────────────────────────────────────────────────────────────
+# External quest definitions (different from in-game quests)
+quests:
+  goals_setting_parent_help:
+    name: "הצבת מטרות עם הורה"
+    description: "השלמת משימת הצבת מטרות בעזרת ההורה"
+    category: "parent_activities"
+    default_coins: 50
+    
+  weekly_check_in:
+    name: "צ'ק-אין שבועי"
+    description: "מילוי טופס הצ'ק-אין השבועי"
+    category: "routine"
+    default_coins: 10
+    
+  homework_submission:
+    name: "הגשת שיעורי בית"
+    description: "הגשת שיעורי בית דרך האתר"
+    category: "academics"
+    default_coins: 20
+
+File: plugins/OverheadCursor/external_quest_completions.yml
+─────────────────────────────────────────────────────────────────────────────
+# Player completions of external quests
+completions:
+  550e8400-e29b-41d4-a716-446655440000:    # Player UUID
+    - instance_id: "ext-1706108400000-goals_setting_parent_help"
+      quest_id: "goals_setting_parent_help"
+      completed_at: 1706108400000
+      source: "webhook"
+      reward_given: true
+      reward_style: "students_rtp_chest"
+    - instance_id: "ext-1706108500000-weekly_check_in"
+      quest_id: "weekly_check_in"
+      completed_at: 1706108500000
+      source: "webhook"
+      reward_given: false                   # Pending claim
+      pending_reward:
+        items:
+          - item: "golden_apple"
+            amount: 2
+          - item: "CC"
+            amount: 10
+        message: "השלמת את הצ'ק-אין!"
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+                              REWARD STYLES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+STYLE: instant
+─────────────────────────────────────────────────────────────────────────────
+• Items added directly to player's inventory
+• CC added immediately
+• Simple chat message confirmation
+• Best for: Small rewards, routine completions
+
+STYLE: students_rtp_chest (YOUR MAIN USE CASE)
+─────────────────────────────────────────────────────────────────────────────
+FLOW:
+  1. Player receives notification (title + sound)
+  2. Player is teleported to random location in "students" world
+  3. A special chest spawns at their location (or nearby safe spot)
+  4. Chest contains the reward items
+  5. Chest despawns after being emptied or timeout (30 seconds)
+  6. Quest recorded as complete
+
+IMPLEMENTATION:
+  • Use Random TP within defined bounds of "students" world
+  • Spawn chest block at player feet + 1
+  • Fill chest with ItemStacks from reward_items
+  • Play special effects (particles, sounds)
+  • Add temporary protection (other players can't open/break)
+  • Monitor chest - when empty, remove and mark complete
+
+STYLE: notification_only
+─────────────────────────────────────────────────────────────────────────────
+• Quest marked complete
+• Player sees notification of pending reward
+• Player can claim via Book of Courage GUI
+• Best for: When immediate reward isn't appropriate
+
+STYLE: delayed
+─────────────────────────────────────────────────────────────────────────────
+• Quest queued if player offline
+• On next login, reward is delivered
+• Uses pending_rewards storage
+• Best for: Webhooks received while player offline
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+                              CUSTOM ITEMS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+ITEM FORMAT IN PAYLOADS:
+─────────────────────────────────────────────────────────────────────────────
+
+STANDARD MINECRAFT ITEMS:
+  { "item": "golden_apple", "amount": 2 }
+  { "item": "iron_sword", "amount": 1 }
+  { "item": "diamond", "amount": 5 }
+
+COURAGE COINS (SPECIAL):
+  { "item": "CC", "amount": 50 }
+  → Adds to player's CC balance, not a physical item
+
+CUSTOM ITEMS (with custom:prefix):
+  { "item": "custom:heros_breath_wind_charge", "amount": 10 }
+  → Looks up item definition from custom_items.yml
+
+File: plugins/OverheadCursor/custom_items.yml
+─────────────────────────────────────────────────────────────────────────────
+items:
+  heros_breath_wind_charge:
+    material: WIND_CHARGE
+    name: "&6&lשוריקאן נשימת הגיבור"
+    lore:
+      - "&7חפץ מיוחד שמעיף הרחק"
+      - "&7את כל מה שמסביבך!"
+      - ""
+      - "&eהשתמש בזהירות!"
+    enchantments:
+      - "unbreaking:3"
+    custom_model_data: 1001
+    
+  courage_token:
+    material: GOLD_NUGGET
+    name: "&e&lאסימון אומץ"
+    lore:
+      - "&7אסימון מיוחד של אומץ"
+      - "&7ניתן להמיר ב-CC"
+    glow: true
+    
+  mystery_key:
+    material: TRIPWIRE_HOOK
+    name: "&d&lמפתח מסתורי"
+    lore:
+      - "&7פותח תיבות מסתוריות"
+    custom_model_data: 1002
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+                                SECURITY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+AUTHENTICATION:
+─────────────────────────────────────────────────────────────────────────────
+Method: Bearer Token in Authorization Header
+
+Request must include:
+  Authorization: Bearer <your-secret-key>
+
+Example:
+  curl -X POST http://45.43.163.61:25868/api/webhook \
+    -H "Authorization: Bearer sk_live_abc123xyz789" \
+    -H "Content-Type: application/json" \
+    -d '{"uuid":"...","function":"..."}'
+
+File: plugins/OverheadCursor/config.yml (additions)
+─────────────────────────────────────────────────────────────────────────────
+webhook:
+  enabled: true
+  port: 25868
+  
+  # SECRET KEY - Generate a strong random key, NEVER share publicly
+  # Minimum 32 characters recommended
+  secret_key: "CHANGE_ME_TO_A_SECURE_RANDOM_KEY_MIN_32_CHARS"
+  
+  # Allowed functions (whitelist for safety)
+  allowed_functions:
+    - courage_quest_completed
+    - give_coins
+    - send_message
+    - send_title
+    - set_player_data
+  
+  # Optional: IP whitelist (empty = allow all)
+  allowed_ips: []
+  #  - "192.168.1.100"
+  #  - "10.0.0.0/8"
+  
+  # Rate limiting
+  rate_limit:
+    enabled: true
+    max_requests_per_minute: 60
+    max_requests_per_ip_per_minute: 30
+
+VALIDATION LAYERS:
+─────────────────────────────────────────────────────────────────────────────
+1. ✓ Bearer token validation (constant-time comparison)
+2. ✓ Function whitelist check
+3. ✓ UUID format validation
+4. ✓ Required fields validation
+5. ✓ Rate limiting per IP and global
+6. ○ Optional: IP whitelist
+7. ○ Optional: HMAC signature (for extra security)
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+                             RESPONSE FORMAT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+SUCCESS (200 OK):
+─────────────────────────────────────────────────────────────────────────────
+{
+  "success": true,
+  "message": "Quest completed successfully",
+  "data": {
+    "uuid": "550e8400-e29b-41d4-a716-446655440000",
+    "function": "courage_quest_completed",
+    "quest_id": "goals_setting_parent_help",
+    "instance_id": "ext-1706108400000-goals_setting_parent_help",
+    "player_online": true,
+    "reward_delivered": true
+  }
+}
+
+ERROR - UNAUTHORIZED (401):
+─────────────────────────────────────────────────────────────────────────────
+{
+  "success": false,
+  "error": "unauthorized",
+  "message": "Invalid or missing authorization token"
+}
+
+ERROR - BAD REQUEST (400):
+─────────────────────────────────────────────────────────────────────────────
+{
+  "success": false,
+  "error": "bad_request",
+  "message": "Missing required field: uuid"
+}
+
+ERROR - NOT FOUND (404):
+─────────────────────────────────────────────────────────────────────────────
+{
+  "success": false,
+  "error": "not_found",
+  "message": "Player not found in system"
+}
+
+ERROR - FUNCTION NOT ALLOWED (403):
+─────────────────────────────────────────────────────────────────────────────
+{
+  "success": false,
+  "error": "forbidden",
+  "message": "Function 'run_command' is not in the allowed list"
+}
+
+ERROR - RATE LIMITED (429):
+─────────────────────────────────────────────────────────────────────────────
+{
+  "success": false,
+  "error": "rate_limited",
+  "message": "Too many requests. Try again in 60 seconds."
+}
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+                          IMPLEMENTATION PHASES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+PHASE 1: Core Webhook Server (PRIORITY)
+─────────────────────────────────────────────────────────────────────────────
+□ Create WebhookServer.java - HTTP server on port 25868
+□ Create WebhookHandler.java - Request handling
+□ Create WebhookPayload.java - JSON parsing
+□ Create WebhookResponse.java - Response formatting
+□ Add config options to config.yml
+□ Bearer token authentication
+□ Basic logging
+
+PHASE 2: External Quest System (MAIN FEATURE)
+─────────────────────────────────────────────────────────────────────────────
+□ Create ExternalQuestRepository.java - Quest definitions
+□ Create ExternalQuestCompletionRepository.java - Completions
+□ Create CourageQuestCompletedFunction.java
+□ Quest completion recording
+□ Integration with existing storedQuests
+
+PHASE 3: Reward System
+─────────────────────────────────────────────────────────────────────────────
+□ Create RewardDeliveryService.java
+□ Instant reward delivery
+□ CC handling in rewards
+□ Basic message notification
+
+PHASE 4: students_rtp_chest Style (YOUR SPECIAL FEATURE)
+─────────────────────────────────────────────────────────────────────────────
+□ Random TP to "students" world
+□ Chest spawning at player location
+□ Chest filling with reward items
+□ Effects (particles, sounds)
+□ Chest cleanup after emptied/timeout
+
+PHASE 5: Custom Items
+─────────────────────────────────────────────────────────────────────────────
+□ Create CustomItemRepository.java
+□ custom_items.yml parsing
+□ Custom item creation (names, lore, enchantments)
+□ Support custom:prefix in payloads
+
+PHASE 6: Offline Player Handling
+─────────────────────────────────────────────────────────────────────────────
+□ Pending rewards storage
+□ Delivery on player login
+□ Notification of pending rewards
+
+PHASE 7: Additional Functions
+─────────────────────────────────────────────────────────────────────────────
+□ give_coins function
+□ send_message function
+□ send_title function
+□ set_player_data function
+
+PHASE 8: Security Hardening
+─────────────────────────────────────────────────────────────────────────────
+□ Rate limiting implementation
+□ IP whitelist (optional)
+□ Request logging to file
+□ Error reporting
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+                             TESTING GUIDE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+TEST 1: Basic Connection
+─────────────────────────────────────────────────────────────────────────────
+curl -X POST http://45.43.163.61:25868/api/webhook \
+  -H "Authorization: Bearer YOUR_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"uuid":"test","function":"ping"}'
+
+Expected: 200 OK with pong response
+
+TEST 2: Quest Completion (Online Player)
+─────────────────────────────────────────────────────────────────────────────
+curl -X POST http://45.43.163.61:25868/api/webhook \
+  -H "Authorization: Bearer YOUR_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "uuid": "PLAYER_UUID_HERE",
+    "function": "courage_quest_completed",
+    "quest_id": "goals_setting_parent_help",
+    "reward_style": "instant",
+    "reward_items": [
+      {"item": "golden_apple", "amount": 2},
+      {"item": "CC", "amount": 50}
+    ],
+    "message": "מעולה! השלמת את האתגר!"
+  }'
+
+TEST 3: RTP Chest Reward
+─────────────────────────────────────────────────────────────────────────────
+curl -X POST http://45.43.163.61:25868/api/webhook \
+  -H "Authorization: Bearer YOUR_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "uuid": "PLAYER_UUID_HERE",
+    "function": "courage_quest_completed",
+    "quest_id": "goals_setting_parent_help",
+    "reward_style": "students_rtp_chest",
+    "reward_items": [
+      {"item": "golden_apple", "amount": 2},
+      {"item": "iron_sword", "amount": 1},
+      {"item": "custom:heros_breath_wind_charge", "amount": 10},
+      {"item": "CC", "amount": 5}
+    ],
+    "message": "ההורה שלך עזר לך להשיג את האתגר! קיבלת..."
+  }'
+
+TEST 4: Auth Failure
+─────────────────────────────────────────────────────────────────────────────
+curl -X POST http://45.43.163.61:25868/api/webhook \
+  -H "Authorization: Bearer wrong_key" \
+  -H "Content-Type: application/json" \
+  -d '{"uuid":"test","function":"ping"}'
+
+Expected: 401 Unauthorized
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+                          CLARIFYING QUESTIONS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+QUESTION 1: Students World RTP Bounds
+─────────────────────────────────────────────────────────────────────────────
+For the "students_rtp_chest" reward style, what are the boundaries 
+of the "students" world where players should be teleported?
+
+Options:
+  a) Define min/max X/Z coordinates in config
+  b) Use WorldGuard region named "students-rtp-area"
+  c) Center point + radius (e.g., 0,64,0 radius 500)
+
+QUESTION 2: Chest Protection
+─────────────────────────────────────────────────────────────────────────────
+Should the reward chest be protected from other players?
+  a) Yes - only the reward recipient can open/break it
+  b) No - any player can interact (simpler implementation)
+  c) Protected for first 10 seconds, then public
+
+QUESTION 3: Offline Player Rewards
+─────────────────────────────────────────────────────────────────────────────
+When a webhook arrives for an offline player:
+  a) Queue the reward, deliver on next login
+  b) Reject the webhook with "player_offline" error
+  c) Record quest completion, but no reward until player claims in GUI
+
+QUESTION 4: Quest Re-completion
+─────────────────────────────────────────────────────────────────────────────
+If a player has already completed a quest, should they be able to 
+complete it again via webhook?
+  a) Yes - allow multiple completions (each gives rewards)
+  b) No - reject if already completed
+  c) Configurable per quest (one_time: true/false)
+
+QUESTION 5: Book of Courage Integration
+─────────────────────────────────────────────────────────────────────────────
+Should external quest completions appear in the Book of Courage GUI?
+  a) Yes - show alongside in-game quests
+  b) Yes - but in a separate "External" tab/section
+  c) No - keep them separate (tracked but not displayed)
+
+QUESTION 6: Notification Style
+─────────────────────────────────────────────────────────────────────────────
+When a player receives a reward notification:
+  a) Title only (big text on screen)
+  b) Title + actionbar message
+  c) Title + chat message
+  d) All of the above + sound
+
+QUESTION 7: Custom heros_breath_wind_charge
+─────────────────────────────────────────────────────────────────────────────
+For the "שוריקאן נשימת הגיבור" item:
+  a) Should it be a regular WIND_CHARGE with custom name/lore?
+  b) Should it have special behavior (custom plugin logic)?
+  c) What exactly should it do when used?
+
+QUESTION 8: Webhook Source Tracking
+─────────────────────────────────────────────────────────────────────────────
+Do you want to track WHERE webhooks come from?
+  a) Just log source IP
+  b) Allow "source" field in payload (e.g., "crm", "website", "n8n")
+  c) Both
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+                            ESTIMATED TIMELINE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Phase 1 (Core Server):           ~1-2 hours
+Phase 2 (External Quests):       ~2-3 hours  
+Phase 3 (Basic Rewards):         ~1-2 hours
+Phase 4 (RTP Chest):             ~2-3 hours
+Phase 5 (Custom Items):          ~1-2 hours
+Phase 6 (Offline Handling):      ~1-2 hours
+Phase 7 (Additional Functions):  ~1-2 hours
+Phase 8 (Security):              ~1 hour
+─────────────────────────────────────────────────────────────────────────────
+TOTAL ESTIMATED:                 ~12-17 hours
+
+RECOMMENDED APPROACH:
+  • Start with Phase 1-3 for a working MVP
+  • Add Phase 4 (RTP Chest) as the "wow" feature
+  • Add remaining phases incrementally
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+                              NEXT STEPS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Review this plan and answer the clarifying questions above
+2. Confirm the payload structure meets your needs
+3. I'll start implementing Phase 1 (Core Webhook Server)
+4. We'll test basic connectivity with your port
+5. Proceed with remaining phases
+
+================================================================================
+                              END OF PLAN
+================================================================================
+

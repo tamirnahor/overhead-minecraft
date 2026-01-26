@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>סיכום שיעור - English Room</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+            background-color: #f5f5f5;
+            margin: 0;
+            padding: 20px;
+            direction: rtl;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            padding: 40px 30px;
+            text-align: center;
+        }
+        .header h1 {
+            color: white;
+            margin: 0;
+            font-size: 24px;
+        }
+        .header .date {
+            color: rgba(255,255,255,0.9);
+            margin-top: 10px;
+            font-size: 16px;
+        }
+        .content {
+            padding: 30px;
+        }
+        .greeting {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 25px 0;
+        }
+        .stat-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #11998e;
+        }
+        .stat-label {
+            color: #666;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+        .section {
+            margin: 25px 0;
+        }
+        .section-title {
+            color: #11998e;
+            font-size: 18px;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #11998e;
+            padding-bottom: 8px;
+        }
+        .topic-list {
+            list-style: none;
+            padding: 0;
+        }
+        .topic-list li {
+            padding: 10px 15px;
+            background: #f0fff4;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            border-right: 4px solid #38ef7d;
+        }
+        .achievements {
+            background: linear-gradient(135deg, #fff9e6 0%, #fff3cd 100%);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 25px 0;
+        }
+        .achievements h3 {
+            color: #d4a017;
+            margin-bottom: 15px;
+        }
+        .achievement-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .achievement-icon {
+            font-size: 24px;
+            margin-left: 10px;
+        }
+        .teacher-note {
+            background: #e8f4fd;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 25px 0;
+            border-right: 4px solid #3498db;
+        }
+        .teacher-note h3 {
+            color: #3498db;
+            margin-bottom: 10px;
+        }
+        .cta-button {
+            display: block;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            text-decoration: none;
+            padding: 16px;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            margin: 25px 0;
+        }
+        .footer {
+            background: #f8f9fa;
+            padding: 20px 30px;
+            text-align: center;
+            color: #888;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 סיכום שיעור</h1>
+            <div class="date">{{lesson_date}}</div>
+        </div>
+        
+        <div class="content">
+            <div class="greeting">שלום להורי {{player_name}}! 👋</div>
+            
+            <p style="color: #555; line-height: 1.6;">
+                הנה סיכום השיעור של היום. {{player_name}} עבד/ה מצוין!
+            </p>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value">{{duration_minutes}}</div>
+                    <div class="stat-label">דקות למידה</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">{{courage_coins_earned}}</div>
+                    <div class="stat-label">מטבעות אומץ</div>
+                </div>
+            </div>
+            
+            <div class="section">
+                <div class="section-title">נושאים שנלמדו</div>
+                <ul class="topic-list">
+                    {{#topics}}
+                    <li>{{topic_name}}</li>
+                    {{/topics}}
+                </ul>
+            </div>
+            
+            {{#achievements}}
+            <div class="achievements">
+                <h3>🏆 הישגים חדשים!</h3>
+                {{#items}}
+                <div class="achievement-item">
+                    <span class="achievement-icon">{{icon}}</span>
+                    <span>{{name}}</span>
+                </div>
+                {{/items}}
+            </div>
+            {{/achievements}}
+            
+            {{#teacher_note}}
+            <div class="teacher-note">
+                <h3>💬 הערת המורה</h3>
+                <p>{{note_content}}</p>
+            </div>
+            {{/teacher_note}}
+            
+            <a href="https://www.futureacademy.co.il/dashboard" class="cta-button">
+                צפייה בהתקדמות המלאה →
+            </a>
+        </div>
+        
+        <div class="footer">
+            תמיר נהור | Future Academy
+            <br>
+            058-6210995 (וואטסאפ בלבד) | www.futureacademy.co.il
+        </div>
+    </div>
+</body>
+</html>
+
+<!--
+TEMPLATE VARIABLES:
+{{player_name}}         - Display name of the player
+{{lesson_date}}         - Date of the lesson (formatted)
+{{duration_minutes}}    - Lesson duration in minutes
+{{courage_coins_earned}} - Coins earned this lesson
+{{topics}}              - Array of topics covered
+{{achievements}}        - Optional: achievements unlocked (array)
+{{teacher_note}}        - Optional: personal note from teacher
+
+EMAIL METADATA:
+Subject: סיכום שיעור - {{player_name}} - {{lesson_date}}
+From: תמיר נהור <support@go.tamirnahor.com>
+Reply-To: support@go.tamirnahor.com
+
+NOTES:
+- Sent via /lesson send summary command
+- Sent to all participants in the lesson
+- Topics and achievements are dynamic arrays
+-->
+

@@ -1,0 +1,722 @@
+================================================================================
+               חנות האומץ - COURAGE SHOP SYSTEM PLAN
+                    "מסע האומץ" Educational SMP Server
+================================================================================
+
+                         DOCUMENT VERSION: 2.0
+                         PREPARED FOR: Tamir
+                         DATE: January 24, 2026
+                         STATUS: REQUIREMENTS CONFIRMED ✅
+
+================================================================================
+                           CONFIRMED REQUIREMENTS
+================================================================================
+
+Based on your feedback, here are the confirmed directions:
+
+✅ ITEM DURATION MODEL: Time-based + Use-based
+   - Example: Elytra = 8 days + 100 uses (whichever runs out first)
+   - All values configurable in YML
+
+✅ CUSTOM ITEMS (Phase 1): Block crafting, buy-only
+   - Block crafting of: Fireworks, Enchanting Table, Invisibility Potion, 
+     Chorus Fruit, Elytra in "students" world
+   - These must be purchased from shop
+
+✅ CUSTOM ITEMS (Phase 2 - Future): Special mechanics
+   - Wind Charge, Spider-man Rod, Jump Boost Boots, Speed Boost Boots
+
+✅ BOSS FIGHTS: Spawn Egg approach
+   - Player buys/receives special egg
+   - Places egg → teleported to boss arena
+   - Integrates with existing NPC Event system
+
+✅ COSMETICS: Particles + Untouchable Pets
+   - Particle trails when walking
+   - Pet companions that follow player (can't be hit/killed)
+
+✅ SHOP INTERFACE: No commands
+   - Options: Book of Courage integration OR NPC merchant OR physical shop
+
+================================================================================
+                    SHOP INTERFACE RECOMMENDATION
+================================================================================
+
+Since you want NO COMMANDS, here are the two best approaches:
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│  OPTION A: BOOK OF COURAGE INTEGRATION (Recommended)                        │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│  Current Book Menu:                    New Book Menu:                       │
+│  ┌─────────────────────┐              ┌─────────────────────┐              │
+│  │ 📖 ספר האומץ        │              │ 📖 ספר האומץ        │              │
+│  │                     │              │                     │              │
+│  │ [משימות אומץ]       │      →       │ [משימות אומץ]       │              │
+│  │ [טלפורט]           │              │ [טלפורט]           │              │
+│  │                     │              │ [🏪 חנות הגיבורים]  │  ← NEW!      │
+│  │                     │              │                     │              │
+│  └─────────────────────┘              └─────────────────────┘              │
+│                                                                             │
+│  PRO: Kids already know the book, always in hotbar slot 9                   │
+│  PRO: No need to travel anywhere to shop                                    │
+│  PRO: Leverages existing GUI code                                           │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│  OPTION B: NPC MERCHANT IN HUB                                              │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│  Place a special villager/custom entity in t_hub world                      │
+│  Right-click → Opens shop GUI                                               │
+│                                                                             │
+│  PRO: More immersive RPG feel                                               │
+│  PRO: Can have multiple merchants (flight shop, boss shop, cosmetics)       │
+│  CON: Kids must travel to hub to shop                                       │
+│  CON: Requires Citizens plugin or custom entity handling                    │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+❓ QUESTION: Which interface do you prefer?
+   A) Book of Courage integration (shop button in existing book menu)
+   B) NPC Merchant in hub (right-click villager)
+   C) Both (book has quick-buy, NPC has full catalog)
+
+================================================================================
+                    TECHNICAL DESIGN: TIME + USE TRACKING
+================================================================================
+
+This is the core system for making items expire by time AND usage.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📁 YML CONFIGURATION: shop_items.yml
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+```yaml
+# Shop Items Configuration
+# Duration: in days (0 = unlimited time)
+# Uses: number of uses (0 = unlimited uses)
+# Price: in CC (Courage Coins)
+
+items:
+  elytra:
+    display_name: "כנפי האומץ"
+    material: ELYTRA
+    price: 500
+    duration_days: 8
+    max_uses: 100
+    description:
+      - "§7כנפיים לעוף בשמיים!"
+      - "§e⏱ תוקף: 8 ימים"
+      - "§e🔢 שימושים: 100"
+    purchase_message: "עכשיו יש לך כנפיים! תעוף לגבהים חדשים!"
+    expire_message: "כנפי האומץ שלך נגמרו! קנה חדשות בחנות."
+    
+  firework_bundle:
+    display_name: "חבילת זיקוקים"
+    material: FIREWORK_ROCKET
+    amount: 32
+    price: 50
+    duration_days: 0      # No time limit
+    max_uses: 32          # One use per firework
+    description:
+      - "§7זיקוקים לטיסה עם אליטרה"
+      - "§e🔢 כמות: 32"
+    purchase_message: "זיקוקים מוכנים להמראה!"
+    
+  ender_pearl_pack:
+    display_name: "פנינות טלפורט"
+    material: ENDER_PEARL
+    amount: 16
+    price: 40
+    duration_days: 0
+    max_uses: 16
+    description:
+      - "§7קפוץ למרחקים!"
+      - "§e🔢 כמות: 16"
+    purchase_message: "קפיצת האמונה מוכנה!"
+    
+  invisibility_potion:
+    display_name: "שיקוי היעלמות"
+    material: POTION
+    potion_type: INVISIBILITY
+    potion_duration: 180   # 3 minutes in seconds
+    price: 30
+    duration_days: 0
+    max_uses: 1
+    description:
+      - "§7היעלם למשך 3 דקות!"
+      - "§e🔢 שימוש חד פעמי"
+    purchase_message: "עכשיו אף אחד לא יראה אותך!"
+    
+  chorus_fruit:
+    display_name: "פרי הטלפורט"
+    material: CHORUS_FRUIT
+    amount: 8
+    price: 25
+    duration_days: 0
+    max_uses: 8
+    description:
+      - "§7אכול וזוז למקום אקראי!"
+      - "§e🔢 כמות: 8"
+      
+  enchanting_table:
+    display_name: "שולחן קסמים"
+    material: ENCHANTING_TABLE
+    price: 200
+    duration_days: 14     # 2 weeks
+    max_uses: 50          # 50 enchants
+    description:
+      - "§7קסם את הפריטים שלך!"
+      - "§e⏱ תוקף: 14 ימים"
+      - "§e🔢 קסמים: 50"
+    purchase_message: "שולחן הקסמים מוכן!"
+    expire_message: "שולחן הקסמים נעלם! קנה חדש בחנות."
+
+# Boss Fight Eggs
+boss_eggs:
+  depresso_egg:
+    display_name: "§c⚔ ביצת דיפרסו"
+    material: ZOMBIE_SPAWN_EGG
+    price: 50
+    npc_event_id: "depresso_negative_talk1"
+    description:
+      - "§7הנח את הביצה להתחיל קרב!"
+      - "§eבוס: דיפרסו - הקול השלילי"
+      - "§6פרס: 30 CC"
+    purchase_message: "הנח את הביצה כשתהיה מוכן להילחם!"
+    
+  fear_phantom_egg:
+    display_name: "§5⚔ ביצת הפחד"
+    material: PHANTOM_SPAWN_EGG
+    price: 75
+    npc_event_id: "fear_phantom"
+    description:
+      - "§7הנח את הביצה להתחיל קרב!"
+      - "§eבוס: פאנטום הפחד"
+      - "§6פרס: 50 CC"
+      
+# Cosmetics
+cosmetics:
+  particle_stars:
+    display_name: "עקבות כוכבים ⭐"
+    type: PARTICLE
+    particle: END_ROD
+    price: 100
+    duration_days: 30
+    max_uses: 0           # Unlimited uses, time-based only
+    description:
+      - "§7כוכבים עוקבים אחריך!"
+      - "§e⏱ תוקף: 30 ימים"
+      
+  pet_cat:
+    display_name: "חתול נאמן 🐱"
+    type: PET
+    pet_type: CAT
+    price: 150
+    duration_days: 30
+    max_uses: 0
+    description:
+      - "§7חבר קטן שתמיד איתך!"
+      - "§e⏱ תוקף: 30 ימים"
+```
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📁 PLAYER PURCHASE TRACKING: player_purchases.yml
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+```yaml
+# Tracks each player's active purchases
+players:
+  <uuid>:
+    purchases:
+      elytra:
+        purchased_at: 1706140800000     # Epoch millis
+        expires_at: 1706832000000       # purchased_at + (8 days)
+        uses_remaining: 87              # Started at 100, used 13
+        active: true
+      particle_stars:
+        purchased_at: 1706140800000
+        expires_at: 1708732800000       # 30 days
+        uses_remaining: -1              # -1 = unlimited
+        active: true
+      pet_cat:
+        purchased_at: 1705536000000
+        expires_at: 1708128000000
+        uses_remaining: -1
+        active: false                   # Expired
+```
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🔧 TRACKING MECHANICS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+ELYTRA USAGE TRACKING:
+- Listen to PlayerMoveEvent when player is gliding (isGliding())
+- Decrement uses_remaining every X blocks flown OR every Y seconds gliding
+- When uses_remaining hits 0 OR current_time > expires_at:
+  → Remove elytra from player
+  → Show expiration message
+  → Play sad sound
+
+ENCHANTING TABLE TRACKING:
+- Listen to EnchantItemEvent
+- Decrement uses_remaining per enchant
+- When expired: Table disappears, can't place new one
+
+BOSS EGG TRACKING:
+- Listen to PlayerInteractEvent (right-click with egg)
+- If on ground placement → consume egg, start NPC event
+- One-time use (no duration, just single use)
+
+CONSUMABLES (Fireworks, Ender Pearls, Chorus Fruit, Potions):
+- Given as actual items in inventory
+- Once used, they're gone (natural Minecraft behavior)
+- No special tracking needed beyond purchase logging
+
+================================================================================
+                    TECHNICAL DESIGN: CRAFTING BLOCKER
+================================================================================
+
+Block crafting specific items in the "students" world only.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📁 CONFIGURATION: blocked_crafting.yml
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+```yaml
+# Items that cannot be crafted in specified worlds
+# These must be purchased from the shop
+
+blocked_worlds:
+  - "students"           # The SMP world
+  
+blocked_items:
+  - FIREWORK_ROCKET
+  - FIREWORK_STAR
+  - ENCHANTING_TABLE
+  - ELYTRA               # Can't be crafted anyway, but block for safety
+  - CHORUS_FRUIT         # Block obtaining from chorus plants too
+  
+blocked_brewing:
+  - INVISIBILITY         # Potion of Invisibility
+  - LONG_INVISIBILITY    # Extended version
+  
+# Message shown when player tries to craft blocked item
+block_message: "§c§lלא ניתן ליצור פריט זה! §7קנה אותו בחנות הגיבורים."
+
+# Also block picking chorus fruit
+block_chorus_harvest: true
+chorus_block_message: "§c§lלא ניתן לקטוף פרי כאן! §7קנה בחנות."
+```
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🔧 EVENTS TO LISTEN
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. PrepareItemCraftEvent
+   - Check if result is blocked item
+   - Check if player is in blocked world
+   - If both true → set result to AIR
+
+2. BrewEvent
+   - Check if potion result is blocked type
+   - Check world → cancel if blocked
+
+3. BlockBreakEvent (for chorus plants)
+   - If block is CHORUS_PLANT or CHORUS_FLOWER
+   - If in blocked world → cancel drop of CHORUS_FRUIT
+
+4. PlayerPickupItemEvent (backup for chorus)
+   - If item is CHORUS_FRUIT in blocked world
+   - Could optionally block or allow (your choice)
+
+================================================================================
+                    TECHNICAL DESIGN: BOSS EGGS
+================================================================================
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🥚 BOSS EGG FLOW
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ┌─────────────────┐
+  │  Player buys    │
+  │  Boss Egg from  │
+  │  Shop           │
+  └────────┬────────┘
+           │
+           ▼
+  ┌─────────────────┐
+  │  Egg goes into  │
+  │  inventory with │
+  │  special NBT    │
+  └────────┬────────┘
+           │
+           ▼
+  ┌─────────────────┐
+  │  Player right-  │
+  │  clicks ground  │
+  │  with egg       │
+  └────────┬────────┘
+           │
+           ▼
+  ┌─────────────────┐     ┌─────────────────┐
+  │  EGG CONSUMED   │────▶│  Title shown:   │
+  │  (removed from  │     │  "מתחיל קרב..." │
+  │  inventory)     │     └────────┬────────┘
+  └─────────────────┘              │
+                                   ▼
+                          ┌─────────────────┐
+                          │  3 second       │
+                          │  countdown      │
+                          └────────┬────────┘
+                                   │
+                                   ▼
+                          ┌─────────────────┐
+                          │  NPCEventManager│
+                          │  .startEvent()  │
+                          │  for linked     │
+                          │  event ID       │
+                          └─────────────────┘
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🔧 BOSS EGG ITEM
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The egg is a regular spawn egg with:
+- Custom display name (Hebrew boss name)
+- Custom lore (description)
+- PersistentDataContainer tag: "boss_egg" → event_id
+- Prevents actual mob spawning (we intercept the click)
+
+Example NBT:
+```
+{
+  display: { Name: "§c⚔ ביצת דיפרסו" },
+  PublicBukkitValues: {
+    "overheadcursor:boss_egg": "depresso_negative_talk1"
+  }
+}
+```
+
+================================================================================
+                    TECHNICAL DESIGN: PETS SYSTEM
+================================================================================
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🐱 PET IMPLEMENTATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Pets will be ARMOR STANDS with small entity appearance:
+
+  ┌─────────────────────────────────────────────┐
+  │  PET ENTITY PROPERTIES                      │
+  ├─────────────────────────────────────────────┤
+  │  Type: ArmorStand                           │
+  │  - setVisible(false)                        │
+  │  - setSmall(true)                           │
+  │  - setGravity(false)                        │
+  │  - setInvulnerable(true)      ← Can't die!  │
+  │  - setCollidable(false)       ← Walk through│
+  │  - setMarker(true)            ← No hitbox   │
+  │                                             │
+  │  Head item: Player skull with pet texture   │
+  │  OR small mob head (cat, dog, dragon)       │
+  └─────────────────────────────────────────────┘
+
+ALTERNATIVE: Use actual baby mobs
+  - Baby cat/wolf/etc set to invulnerable
+  - setAI(false) or custom pathfinder
+  - More realistic but harder to control
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🔧 PET FOLLOW MECHANIC
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Every 2 ticks (10x per second):
+1. Get player location
+2. Calculate position 1.5 blocks behind player + 0.5 blocks to side
+3. Smoothly move pet to that position
+4. Rotate pet to face same direction as player
+
+```java
+// Pseudocode
+Location target = player.getLocation()
+    .add(player.getLocation().getDirection().multiply(-1.5))  // Behind
+    .add(0, 0.5, 0);  // Slightly elevated
+
+pet.teleport(target);
+```
+
+PET SPAWNING:
+- When player joins → check if they have active pet purchase → spawn pet
+- When player quits → remove pet entity
+- When player changes world → teleport pet with them
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📁 PET TYPES CONFIG: pets.yml
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+```yaml
+pets:
+  cat:
+    display_name: "חתול נאמן 🐱"
+    head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIj..." # Base64 skin
+    hover_height: 0.3
+    follow_distance: 1.5
+    bob_animation: true    # Slight up/down movement
+    
+  dog:
+    display_name: "כלב אמיץ 🐕"
+    head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIj..."
+    hover_height: 0.3
+    follow_distance: 1.5
+    bob_animation: true
+    
+  baby_dragon:
+    display_name: "דרקון קטן 🐉"
+    head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIj..."
+    hover_height: 0.8      # Flies higher
+    follow_distance: 2.0
+    bob_animation: true
+    particle: FLAME        # Occasional flame particles
+    
+  spider:
+    display_name: "עכביש ידידותי 🕷️"
+    head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIj..."
+    hover_height: 0.2      # Close to ground
+    follow_distance: 1.2
+    bob_animation: false
+```
+
+================================================================================
+                    TECHNICAL DESIGN: PARTICLE TRAILS
+================================================================================
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+✨ PARTICLE TRAIL SYSTEM
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Every 3 ticks, for each player with active particle cosmetic:
+- Check if player has moved since last check
+- If moved → spawn particles at foot location
+- Particles visible to nearby players (within 20 blocks)
+
+```yaml
+# particles.yml
+particles:
+  stars:
+    display_name: "עקבות כוכבים ⭐"
+    particle: END_ROD
+    count: 3
+    offset_x: 0.2
+    offset_y: 0.1
+    offset_z: 0.2
+    extra: 0.01    # Speed
+    
+  hearts:
+    display_name: "עקבות לבבות ❤️"
+    particle: HEART
+    count: 1
+    offset_x: 0.3
+    offset_y: 0.5
+    offset_z: 0.3
+    
+  fire:
+    display_name: "עקבות אש 🔥"
+    particle: FLAME
+    count: 5
+    offset_x: 0.2
+    offset_y: 0.0
+    offset_z: 0.2
+    
+  rainbow:
+    display_name: "עקבות קשת 🌈"
+    particle: DUST         # Colored dust particles
+    count: 8
+    colors:                # Cycles through these
+      - "#FF0000"
+      - "#FF7F00" 
+      - "#FFFF00"
+      - "#00FF00"
+      - "#0000FF"
+      - "#4B0082"
+      - "#9400D3"
+```
+
+================================================================================
+                       IMPLEMENTATION PHASES
+================================================================================
+
+PHASE 1: FOUNDATION (Week 1-2)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+□ Create ShopManager class
+□ Create shop_items.yml configuration
+□ Create player_purchases.yml tracking
+□ Basic shop GUI (categories view)
+□ Add "חנות" button to Book of Courage
+□ Purchase flow with CC deduction
+□ Purchase confirmation dialog
+□ Time/use tracking system core
+
+PHASE 2: ITEM RESTRICTIONS (Week 2-3)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+□ Create CraftingBlockerListener
+□ Block firework crafting in students world
+□ Block enchanting table crafting
+□ Block invisibility potion brewing  
+□ Block chorus fruit harvesting
+□ Block messages in Hebrew
+
+PHASE 3: BASIC SHOP ITEMS (Week 3)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+□ Elytra with time+use tracking
+□ Firework bundles
+□ Ender pearl packs
+□ Invisibility potions
+□ Chorus fruit
+□ Enchanting table with use tracking
+□ Expiration notifications
+
+PHASE 4: BOSS EGGS (Week 4)
+━━━━━━━━━━━━━━━━━━━━━━━━━━
+□ Boss egg item creation
+□ Egg placement listener
+□ Integration with NPCEventManager
+□ Depresso egg functional
+□ Fear Phantom event creation
+□ Fear Phantom egg functional
+
+PHASE 5: COSMETICS (Week 5-6)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+□ Particle trail system
+□ Stars, hearts, fire, rainbow trails
+□ Pet system (ArmorStand based)
+□ Cat, dog pets
+□ Pet follow mechanics
+□ Pet spawn/despawn on join/quit
+□ Baby dragon pet (premium)
+
+PHASE 6: POLISH (Week 6-7)
+━━━━━━━━━━━━━━━━━━━━━━━━━━
+□ Purchase history viewing
+□ Item expiration warnings (1 day before)
+□ Sound effects for purchases
+□ Particle effects on purchase
+□ Shop GUI visual polish
+□ Testing with kids
+□ Balance adjustments
+
+================================================================================
+                         REMAINING QUESTIONS
+================================================================================
+
+A few more details to confirm:
+
+❓ Q1: SHOP ACCESS LOCATION
+   Should kids be able to open shop from ANYWHERE (via book)?
+   Or only in specific worlds (hub only, not during lessons)?
+
+❓ Q2: ELYTRA USE TRACKING
+   What counts as "1 use" of elytra?
+   A) Every time they start gliding
+   B) Every 10 seconds of continuous gliding
+   C) Every 100 blocks traveled while gliding
+   
+❓ Q3: PURCHASE LOGGING
+   Should purchases be logged for teacher/parent review?
+   Would you want a /shop history command for teachers?
+
+❓ Q4: REFUNDS
+   Should teachers be able to refund purchases?
+   (e.g., accidental purchase, CC restoration)
+
+❓ Q5: GIFT SYSTEM
+   Should kids be able to buy items as gifts for friends?
+   (Promotes kindness, but could be abused)
+
+❓ Q6: CC BALANCE DISPLAY IN SHOP
+   Show current CC balance in shop GUI header?
+   Show "You need X more CC" for unaffordable items?
+
+❓ Q7: FUTURE CUSTOM ITEMS PRIORITY
+   When we move to Phase 2 custom items, which first?
+   A) Spider-man rod (most requested)
+   B) Jump boost boots (simpler)
+   C) Speed boost boots (simpler)
+   D) Special wind charge (interesting)
+
+================================================================================
+                           FILE STRUCTURE
+================================================================================
+
+New files to be created:
+
+src/main/java/com/englishroom/overhead/
+├── shop/
+│   ├── ShopManager.java           # Main shop controller
+│   ├── ShopGUIManager.java        # GUI handling
+│   ├── ShopItem.java              # Item definition model
+│   ├── PlayerPurchase.java        # Purchase tracking model
+│   ├── PurchaseTracker.java       # Time/use tracking
+│   ├── listener/
+│   │   ├── ShopGUIListener.java   # GUI click handling
+│   │   ├── CraftingBlockerListener.java
+│   │   ├── ElytraUsageListener.java
+│   │   ├── EnchantUsageListener.java
+│   │   └── BossEggListener.java
+│   └── repository/
+│       ├── ShopItemRepository.java     # Loads shop_items.yml
+│       └── PurchaseRepository.java     # Loads player_purchases.yml
+├── cosmetics/
+│   ├── CosmeticsManager.java
+│   ├── ParticleTrailService.java
+│   └── PetService.java
+
+plugins/OverheadCursor/
+├── shop_items.yml
+├── blocked_crafting.yml
+├── player_purchases.yml
+├── particles.yml
+└── pets.yml
+
+================================================================================
+                              PRICING TABLE
+================================================================================
+
+Final suggested pricing (adjust based on your feedback):
+
+ITEM                    | PRICE | DURATION | USES  | NOTES
+------------------------|-------|----------|-------|---------------------------
+כנפי האומץ (Elytra)     | 500   | 8 days   | 100   | Premium flight item
+חבילת זיקוקים (32)      | 50    | -        | 32    | Consumable
+פנינות טלפורט (16)      | 40    | -        | 16    | Consumable
+שיקוי היעלמות           | 30    | -        | 1     | Single use potion
+פרי הטלפורט (8)         | 25    | -        | 8     | Consumable
+שולחן קסמים             | 200   | 14 days  | 50    | Enchanting table
+------------------------|-------|----------|-------|---------------------------
+ביצת דיפרסו             | 50    | -        | 1     | Boss fight token
+ביצת הפחד              | 75    | -        | 1     | Boss fight token
+ביצת הכעס              | 100   | -        | 1     | Boss fight token
+------------------------|-------|----------|-------|---------------------------
+עקבות כוכבים            | 100   | 30 days  | ∞     | Particle trail
+עקבות לבבות            | 100   | 30 days  | ∞     | Particle trail
+עקבות קשת              | 150   | 30 days  | ∞     | Premium particle
+חתול נאמן              | 150   | 30 days  | ∞     | Pet companion
+כלב אמיץ               | 150   | 30 days  | ∞     | Pet companion
+דרקון קטן              | 300   | 30 days  | ∞     | Premium pet
+
+================================================================================
+                         READY FOR DEVELOPMENT
+================================================================================
+
+Once you confirm:
+1. Shop interface preference (Book vs NPC)
+2. Remaining questions (Q1-Q7)
+
+I can begin implementing Phase 1!
+
+================================================================================
+                           END OF DOCUMENT v2.0
+================================================================================

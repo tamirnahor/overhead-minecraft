@@ -1,0 +1,13 @@
+# Ignore build artifacts - saves AI context tokens
+build/
+.gradle/
+*.jar
+*.class
+
+# IDE files
+.idea/
+*.iml
+
+# Archive (old backups)
+archive/
+

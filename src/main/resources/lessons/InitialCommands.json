@@ -1,0 +1,28 @@
+{
+  "lessons": [
+    {
+      "id": "1",
+      "initial_commands": [
+        "/tprandom",
+        "wait10",
+        "/tp @s ~ -20 ~",
+        "//schem load village1",
+        "wait3",
+        "//paste",
+        "/lesson emergencylock"
+      ]
+    },
+    {
+      "id": "2",
+      "initial_commands": [
+        "/tprandom",
+        "wait10",
+        "/tp @s ~ 20 ~",
+        "//schem load village2",
+        "//paste",
+        "/lesson emergencylock"
+      ]
+    }
+  ]
+}
+

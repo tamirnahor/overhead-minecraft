@@ -1,0 +1,154 @@
+# ============================================================
+# IN-GAME MESSAGES (HEBREW)
+# ============================================================
+# All player-facing messages in the plugin
+# Uses MiniMessage format for styling (Adventure API)
+# ============================================================
+
+# ------------------------------------------------------------
+# VERIFICATION FLOW (MANUAL)
+# ------------------------------------------------------------
+verification:
+  # When unverified player joins (teleported to Verification World)
+  join_prompt: |
+    <gold>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</gold>
+    <yellow>ברוך הבא ל-Future Academy! 🎮</yellow>
+    
+    <gray>כדי לשחק, צריך אישור מהצוות.</gray>
+    <white>מלא את הספר עם הפרטים שלך:</white>
+    <gray>• מספר טלפון של ההורה</gray>
+    <gray>• כתובת אימייל</gray>
+    <gold>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</gold>
+
+  # After player fills book with data
+  data_saved: |
+    <green>✓ הפרטים נשמרו!</green>
+    <gray>המתן לאישור מהצוות.</gray>
+    <yellow>תקבל הודעה כשתאושר.</yellow>
+
+  # Verification success (when teacher verifies)
+  verified_success: |
+    <green>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</green>
+    <green>✓ אושרת בהצלחה!</green>
+    <white>ברוך הבא ל-Future Academy, <gold>{{player_name}}</gold>!</white>
+    <gray>מעביר אותך לעולם המשחק...</gray>
+    <green>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</green>
+
+  # Already verified
+  already_verified: |
+    <yellow>אתה כבר מאומת! 👍</yellow>
+
+  # Chat blocked message
+  chat_blocked: |
+    <red>✗ אינך יכול לשלוח הודעות עד שתאושר.</red>
+    <gray>מלא את הספר עם הפרטים שלך והמתן לאישור.</gray>
+
+
+# ------------------------------------------------------------
+# OPEN EVENT
+# ------------------------------------------------------------
+event:
+  # Broadcast when event opens
+  open_announcement: |
+    <gold>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</gold>
+    <yellow>🎉 אירוע פתוח!</yellow>
+    
+    <white>לחצו להצטרפות לזום:</white>
+    <click:open_url:'{{zoom_link}}'><aqua><underlined>[לחץ כאן להצטרפות]</underlined></aqua></click>
+    <gold>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</gold>
+
+  # Broadcast when event closes
+  close_announcement: |
+    <gold>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</gold>
+    <yellow>האירוע הסתיים!</yellow>
+    <gray>תודה על ההשתתפות. להתראות בפעם הבאה! 👋</gray>
+    <gold>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</gold>
+
+  # When unverified player joins during event
+  event_join_prompt: |
+    <gold>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</gold>
+    <yellow>🎉 ברוך הבא לאירוע!</yellow>
+    
+    <white>לחץ להצטרפות לזום:</white>
+    <click:open_url:'{{zoom_link}}'><aqua><underlined>[לחץ כאן]</underlined></aqua></click>
+    
+    <gray>כדי להשתתף, הכנס את האימייל של ההורה:</gray>
+    <gold>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</gold>
+
+
+# ------------------------------------------------------------
+# CLIENT STATUS CHANGES
+# ------------------------------------------------------------
+status:
+  # When player becomes a client
+  now_client: |
+    <green>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</green>
+    <green>🎉 מזל טוב!</green>
+    <white>אתה עכשיו לקוח של English Room!</white>
+    <gray>יש לך גישה לכל התכנים והפעילויות.</gray>
+    <green>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</green>
+
+  # When player becomes past-client
+  now_past_client: |
+    <yellow>הסטטוס שלך השתנה ל-"לקוח לשעבר".</yellow>
+    <gray>פנה לצוות לחידוש המנוי.</gray>
+
+
+# ------------------------------------------------------------
+# GENERAL
+# ------------------------------------------------------------
+general:
+  # No permission
+  no_permission: |
+    <red>✗ אין לך הרשאה לפעולה זו.</red>
+
+  # Player not found
+  player_not_found: |
+    <red>✗ השחקן לא נמצא.</red>
+
+  # Command success
+  success: |
+    <green>✓ הפעולה בוצעה בהצלחה.</green>
+
+  # Command error
+  error: |
+    <red>✗ אירעה שגיאה: {{message}}</red>
+
+
+# ------------------------------------------------------------
+# ADMIN COMMANDS
+# ------------------------------------------------------------
+admin:
+  # Player info display
+  player_info: |
+    <gold>━━━ מידע על {{username}} ━━━</gold>
+    <gray>UUID:</gray> <white>{{uuid}}</white>
+    <gray>שם תצוגה:</gray> <white>{{overhead_name}}</white>
+    <gray>אימייל:</gray> <white>{{email}}</white>
+    <gray>טלפון:</gray> <white>{{phone}}</white>
+    <gray>תאריך לידה:</gray> <white>{{birthdate}}</white>
+    <gray>סטטוס:</gray> <white>{{client_status}}</white>
+    <gray>מאומת:</gray> <white>{{verified}}</white>
+    <gray>CC:</gray> <white>{{cc}}</white>
+    <gray>דרגה:</gray> <white>{{rank}}</white>
+
+  # Player verified by admin
+  player_verified: |
+    <green>✓ השחקן {{username}} אושר בהצלחה!</green>
+
+  # Player field updated
+  field_updated: |
+    <green>✓ עודכן {{field}} ל-{{value}} עבור {{username}}</green>
+
+
+# ============================================================
+# NOTES
+# ============================================================
+# - Uses MiniMessage format (Adventure API)
+# - <click:open_url:'URL'> for clickable links
+# - <hover:show_text:'TEXT'> for hover text
+# - Colors: <red>, <green>, <yellow>, <gold>, <aqua>, <white>, <gray>
+# - Formatting: <bold>, <italic>, <underlined>, <strikethrough>
+# - Variables use {{mustache}} syntax
+# ============================================================
+

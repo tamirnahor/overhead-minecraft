@@ -1,15 +1,99 @@
 name: OverheadCursor
-version: 1.0.0
+version: 5.62.0
 main: com.englishroom.overhead.OverheadCursorPlugin
 api-version: '1.21'
-description: Display custom text above players when looked at by OP viewers
+description: Unified plugin combining Overhead text/CC/ranks/quests with Lesson management system
+softdepend: [ProtocolLib, UltraCosmetics, LuckPerms]
 
 commands:
   overhead:
-    description: Manage overhead text display
+    description: Manage overhead text display, Courage Coins, rank, phone, player data, webhooks, search, and reload
     usage: |
-      /overhead on - Enable overhead view mode
-      /overhead off - Disable overhead view mode
       /overhead set <player> "<text>" - Set overhead text for a player
-      /overhead remove <player> - Remove overhead text for a player
+      /overhead remove <player> - Remove all data for a player
+      /overhead cc add <player|selector> <amount> - Add/remove Courage Coins for player(s)
+      /overhead rank add <player|selector> <amount> - Add/remove rank levels for player(s)
+      /overhead phone <player> "<phone_number>" - Set phone number for a player
+      /overhead player info <player> - Display all player data
+      /overhead player set <player> <field> <value> - Update player field
+      /overhead player verify <player> - Verify a player (set verified=true)
+      /overhead search phone "<phone_number>" - Search players by phone number
+      /overhead send <player|@s|@a[...]> "<function_name>" ["<note>"] - Send webhook (note optional, defaults to 'empty')
+      /overhead wand - Get the management wand (diamond) to right-click players
+      /overhead reload - Reload all configuration and data files
+      
+      Courage Coins (¢¢) Command Examples:
+        /overhead cc add Steve 100    - Add 100 ¢¢ to Steve
+        /overhead cc add Steve -50    - Remove 50 ¢¢ from Steve
+        /overhead cc add @a 10        - Add 10 ¢¢ to all online players
+        /overhead cc add @a[distance=..100] 20 - Add 20 ¢¢ to players within 100 blocks
+      
+      Rank Command Examples:
+        /overhead rank add Steve 1    - Increase Steve's rank by 1
+        /overhead rank add Steve -1   - Decrease Steve's rank by 1
+        /overhead rank add @a 1       - Increase all players' rank by 1
+      
+      Phone Command Examples:
+        /overhead phone Steve "0501234567" - Set Steve's phone number
+      
+      Player Data Command Examples:
+        /overhead player info Steve - Show all info for Steve
+        /overhead player set Steve email "parent@email.com" - Set email
+        /overhead player set Steve birthdate "15/03/2012" - Set birthdate
+        /overhead player set Steve client_status client - Set to client (lead|client|past-client)
+        /overhead player set Steve verified true - Set verification status
+        /overhead player verify Steve - Shortcut to verify a player
+      
+      Search Command Examples:
+        /overhead search phone "0501234567" - Search players by phone number
+      
+      Send Webhook Examples:
+        /overhead send Steve "reward" "completed quest" - Send webhook with player info
+        /overhead send @s "reward" - Send webhook for executing player (note defaults to 'empty')
+        /overhead send @a "bonus" "lesson complete" - Send webhook for all online players
+        /overhead send @a[distance=..100] "nearby" - Send to players within 100 blocks
+      
+      Permission: overhead.admin or OP
+      
+  courage:
+    description: Courage system commands for teachers
+    usage: |
+      /courage complete <player> <quest_id> [answer...] - Complete a quest for a player
+      
+      Examples:
+        /courage complete Steve heros_breath
+        /courage complete Steve self_talk "I am brave"
+      
+      Permission: courage.teacher or OP
 
+  lesson:
+    description: Manage lessons (start, book, steps, macros, player control, reload)
+    usage: /lesson <subcommand>
+    permission: englishroom.lesson.admin
+
+  gamemode:
+    description: Set player gamemode (overrides default Minecraft gamemode command)
+    usage: /gamemode <survival | creative | adventure> [player]
+    permission: englishroom.lesson.admin
+
+  setserverspawnpoint:
+    description: Set the server spawn point for all players
+    usage: /setserverspawnpoint
+    permission: englishroom.lesson.admin
+
+permissions:
+  overhead.admin:
+    description: Allows using all /overhead commands (alternative to OP)
+    default: op
+  courage.teacher:
+    description: Allows using /courage complete command to complete quests for players
+    default: op
+  englishroom.lesson:
+    description: Allow managing lessons as teacher
+    default: op
+  englishroom.lesson.admin:
+    description: Administrative access to lesson management
+    default: op
+  lesson.teacher:
+    description: Teacher permission for creative mode when not in lesson
+    default: op

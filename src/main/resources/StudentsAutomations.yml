@@ -1,0 +1,39 @@
+# Students Automations Configuration
+# This file defines the automations available in the "שלח פקודה" GUI
+# Each automation has the following structure:
+# automation_id:
+#   label: Display name in GUI
+#   description: Description shown in lore
+#   item: Material name (GOAL_BOOK, etc.)
+
+automations:
+  goal1:
+    label: "הצבת מטרה מרכזית"
+    description: "כשהילד מוכן לבחור מטרה מרכזית, יש להוסיף בהערה את המטרה שהציב במדויק"
+    item: "TARGET"
+  
+  feedback1:
+    label: "משוב חיובי"
+    description: "שליחת משוב חיובי על התנהגות או הישג התלמיד"
+    item: "EMERALD"
+  
+  reminder1:
+    label: "תזכורת"
+    description: "שליחת תזכורת לתלמיד על משימה או התחייבות"
+    item: "BELL"
+  
+  homework1:
+    label: "שיעורי בית"
+    description: "הקצאת שיעורי בית או משימה לתלמיד"
+    item: "BOOK"
+  
+  parent1:
+    label: "הודעה להורים"
+    description: "שליחת הודעה להורים על התלמיד"
+    item: "PAPER"
+  
+  achievement1:
+    label: "הישג"
+    description: "תיעוד הישג משמעותי של התלמיד"
+    item: "GOLDEN_APPLE"
+

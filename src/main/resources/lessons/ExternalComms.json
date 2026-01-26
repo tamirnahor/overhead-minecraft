@@ -1,0 +1,38 @@
+{
+  "batches": [
+    {
+      "name": "parkour1",
+      "commands": [
+        "//schem load parkour1",
+        "//paste"
+      ],
+      "Icon": "white_concrete"
+    },
+    {
+      "name": "village1",
+      "commands": [
+        "//schem load village1",
+        "//paste"
+      ],
+      "Icon": "white_concrete"
+    },
+    {
+      "name": "night_vision",
+      "commands": [
+        "/minecraft:effect give @a night_vision 999999 0 true",
+        "/minecraft:msg @s ראיית לילה פעילה"
+      ],
+      "Icon": "potion"
+    },
+    {
+      "name": "wood_sword",
+      "commands": [
+        "/give ** wooden_sword",
+        "wait5",
+        "/minecraft:msg @s חרב לכל אחד"
+      ],
+      "Icon": "wooden_sword"
+    }
+  ]
+}
+

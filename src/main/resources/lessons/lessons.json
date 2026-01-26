@@ -1,0 +1,167 @@
+{
+  "Lessons": [
+    {
+      "Id": 1,
+      "Name": "היכרות ויציאה למסע",
+      "minecraft_lesson_completed_number": "1",
+      "minecraft_lesson_completed_title": "השלמת שיעור היכרות",
+      "minecraft_lesson_completed_power_phrase": "יחד אנחנו חזקים יותר!",
+      "minecraft_lesson_completed_tool": "עבודת צוות",
+      "minecraft_lesson_completed_if": "אם נעבוד יחד",
+      "minecraft_lesson_completed_then": "נצליח בכל משימה",
+      "minecraft_lesson_completed_english_words": "team, work, together, build, bridge",
+      "minecraft_lesson_completed_english_sentence": "We work together as a team to build a bridge.",
+      "Steps": [
+        {
+          "Step_id": 1,
+          "Step_name": "ברוכים הבאים",
+          "step_Display_text": "ברוכים הבאים למסע המיינקראפט!\nNאתם הגיבורים, אני המדריך שלכם.\nכל אחד מציג שם ומשהו שהוא אוהב במשחק.",
+          "Step_type": "תלמידים עונים אחד אחד",
+          "Step_action": "התלמיד הבא",
+          "Step_timer": "00:02:00"
+        },
+        {
+          "Step_id": 2,
+          "Step_name": "הנושא של היום",
+          "step_Display_text": "היום נתרגל עבודת צוות ותקשורת. אסביר את מטרות השיעור ואת הכללים.",
+          "Step_type": "מונולוג מדריך",
+          "Step_action": "מעגל אבירים",
+          "Step_timer": "00:01:00"
+        },
+        {
+          "Step_id": 3,
+          "Step_name": "משימת חימום",
+          "step_Display_text": "בנו יחד גשר קצר תוך חלוקת תפקידים: חומרים, תכנון, בנייה.",
+          "Step_type": "משימת קבוצה",
+          "Step_action": "החלפת Gamemode",
+          "Step_timer": "00:04:00"
+        },
+        {
+          "Step_id": 4,
+          "Step_name": "סבב אישי",
+          "step_Display_text": "כל תלמיד משתף מה עבד לו טוב ומה היה קשה במשימה.",
+          "Step_type": "תלמידים עונים אחד אחד",
+          "Step_action": "התלמיד הבא",
+          "Step_timer": "00:03:00"
+        },
+        {
+          "Step_id": 5,
+          "Step_name": "סיכום ופרס",
+          "step_Display_text": "נסכם את העקרונות שלמדנו ונעניק פרס סמלי למצטיין עבודת צוות.",
+          "Step_type": "מונולוג מדריך",
+          "Step_action": "קונפטי",
+          "Step_timer": "00:02:00"
+        }
+      ]
+    },
+    {
+      "Id": 2,
+      "Name": "אתגר עבודת צוות",
+      "minecraft_lesson_completed_number": "2",
+      "minecraft_lesson_completed_title": "השלמת אתגר עבודת צוות",
+      "minecraft_lesson_completed_power_phrase": "כל אחד חשוב לקבוצה!",
+      "minecraft_lesson_completed_tool": "תקשורת וחלוקת תפקידים",
+      "minecraft_lesson_completed_if": "אם נתקשר טוב",
+      "minecraft_lesson_completed_then": "נעבור כל מכשול",
+      "minecraft_lesson_completed_english_words": "communication, roles, challenge, overcome, zombies",
+      "minecraft_lesson_completed_english_sentence": "Good communication helps us overcome challenges together.",
+      "Steps": [
+        {
+          "Step_id": 1,
+          "Step_name": "פתיחה מהירה",
+          "step_Display_text": "נזכיר כללי בטיחות ותקשורת. כל קבוצה מקבלת תפקיד.",
+          "Step_type": "מונולוג מדריך",
+          "Step_action": "שינוי מזג אוויר (שמש)",
+          "Step_timer": "00:01:00"
+        },
+        {
+          "Step_id": 2,
+          "Step_name": "משימת פארקור",
+          "step_Display_text": "העבירו את כולם לנקודת הפארקור. כל תלמיד עובר בתורו.",
+          "Step_type": "משימת קבוצה",
+          "Step_action": "טלפורט לפארקור",
+          "Step_timer": "00:05:00"
+        },
+        {
+          "Step_id": 3,
+          "Step_name": "סבב חיזוקים",
+          "step_Display_text": "התלמיד הבא משתף טיפ שעזר לו בפארקור.",
+          "Step_type": "תלמידים עונים אחד אחד",
+          "Step_action": "התלמיד הבא",
+          "Step_timer": "00:03:00"
+        },
+        {
+          "Step_id": 4,
+          "Step_name": "מתקפת זומבים",
+          "step_Display_text": "מפעילים מתקפת זומבים, על הקבוצה להגן על בסיס למשך שתי דקות.",
+          "Step_type": "משימת קבוצה",
+          "Step_action": "מתקפת זומבים",
+          "Step_timer": "00:02:00"
+        },
+        {
+          "Step_id": 5,
+          "Step_name": "דיבריף",
+          "step_Display_text": "שיחה קצרה: מי הנהיג? מי עודד? מה נשפר?",
+          "Step_type": "מונולוג מדריך",
+          "Step_action": "מעגל אבירים",
+          "Step_timer": "00:02:00"
+        }
+      ]
+    },
+    {
+      "Id": 3,
+      "Name": "פוקוס ושליטה רגשית",
+      "minecraft_lesson_completed_number": "3",
+      "minecraft_lesson_completed_title": "השלמת שיעור פוקוס",
+      "minecraft_lesson_completed_power_phrase": "שקט פנימי מביא הצלחה!",
+      "minecraft_lesson_completed_tool": "נשימה עמוקה וריכוז",
+      "minecraft_lesson_completed_if": "אם נשמור על רוגע",
+      "minecraft_lesson_completed_then": "נצליח בכל משימה",
+      "minecraft_lesson_completed_english_words": "focus, patience, breathe, calm, control",
+      "minecraft_lesson_completed_english_sentence": "Deep breathing helps me stay calm and focused.",
+      "Steps": [
+        {
+          "Step_id": 1,
+          "Step_name": "מיינדפולנס פתיחה",
+          "step_Display_text": "כולם עוצמים עיניים, נושמים עמוק. אני סופר ל-10 ומציג את מטרות השיעור.",
+          "Step_type": "מונולוג מדריך",
+          "Step_action": "שינוי מזג אוויר (לילה)",
+          "Step_timer": "00:01:30"
+        },
+        {
+          "Step_id": 2,
+          "Step_name": "משימת דיוק",
+          "step_Display_text": "כל תלמיד מקבל משימה קצרה: לפגוע במטרה במינימום ניסיונות.",
+          "Step_type": "משימה אישית",
+          "Step_action": "טלפורט למפת אימונים",
+          "Step_timer": "00:04:00"
+        },
+        {
+          "Step_id": 3,
+          "Step_name": "סבב רפלקציה",
+          "step_Display_text": "התלמיד הבא משתף מה עזר לו להתרכז ומה הסיח.",
+          "Step_type": "תלמידים עונים אחד אחד",
+          "Step_action": "התלמיד הבא",
+          "Step_timer": "00:03:00"
+        },
+        {
+          "Step_id": 4,
+          "Step_name": "אתגר סבלנות",
+          "step_Display_text": "נפעיל גשם ורעמים. על כולם להמתין יחד 60 שניות בלי לזוז ולשמור על שקט.",
+          "Step_type": "משימת קבוצה",
+          "Step_action": "גשם ורעמים",
+          "Step_timer": "00:01:00"
+        },
+        {
+          "Step_id": 5,
+          "Step_name": "סיכום אישי",
+          "step_Display_text": "כל תלמיד בוחר כלי אחד שיעזור לו בשיעור הבא (נשימה, ספירה, דמיון).",
+          "Step_type": "תלמידים עונים אחד אחד",
+          "Step_action": "התלמיד הבא",
+          "Step_timer": "00:02:00"
+        }
+      ]
+    }
+  ]
+}
+

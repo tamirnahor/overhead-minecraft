@@ -1,0 +1,104 @@
+# Excellence Values Configuration
+# Each value has an English label, Hebrew translation, and a Minecraft material for display
+
+values:
+  assertiveness:
+    label: "Assertiveness"
+    hebrew: "אסרטיביות"
+    material: "IRON_SWORD"
+    
+  leadership:
+    label: "Leadership"
+    hebrew: "מנהיגות"
+    material: "GOLDEN_HELMET"
+    
+  resilience:
+    label: "Resilience"
+    hebrew: "חוסן"
+    material: "SHIELD"
+    
+  friendship:
+    label: "Friendship"
+    hebrew: "חברות"
+    material: "PINK_TULIP"
+    
+  patience:
+    label: "Patience"
+    hebrew: "סבלנות"
+    material: "CLOCK"
+    
+  focus:
+    label: "Focus"
+    hebrew: "ריכוז"
+    material: "SPYGLASS"
+    
+  empathy:
+    label: "Empathy"
+    hebrew: "אמפתיה"
+    material: "RED_DYE"
+    
+  teamwork:
+    label: "Teamwork"
+    hebrew: "עבודת צוות"
+    material: "CAMPFIRE"
+    
+  courage:
+    label: "Courage"
+    hebrew: "אומץ"
+    material: "DIAMOND_SWORD"
+    
+  kindness:
+    label: "Kindness"
+    hebrew: "חסד"
+    material: "COOKIE"
+    
+  responsibility:
+    label: "Responsibility"
+    hebrew: "אחריות"
+    material: "BOOK"
+    
+  perseverance:
+    label: "Perseverance"
+    hebrew: "התמדה"
+    material: "DIAMOND_PICKAXE"
+    
+  self_control:
+    label: "Self-Control"
+    hebrew: "שליטה עצמית"
+    material: "CHAIN"
+    
+  creativity:
+    label: "Creativity"
+    hebrew: "יצירתיות"
+    material: "PAINTING"
+    
+  problem_solving:
+    label: "Problem-Solving"
+    hebrew: "פתרון בעיות"
+    material: "REDSTONE_TORCH"
+    
+  respect:
+    label: "Respect"
+    hebrew: "כבוד"
+    material: "GOLDEN_APPLE"
+    
+  honesty:
+    label: "Honesty"
+    hebrew: "יושר"
+    material: "EMERALD"
+    
+  confidence:
+    label: "Confidence"
+    hebrew: "ביטחון עצמי"
+    material: "TOTEM_OF_UNDYING"
+    
+  cooperation:
+    label: "Cooperation"
+    hebrew: "שיתוף פעולה"
+    material: "CHEST"
+    
+  initiative:
+    label: "Initiative"
+    hebrew: "יוזמה"
+    material: "FIREWORK_ROCKET"
+

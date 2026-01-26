@@ -1,0 +1,355 @@
+================================================================================
+                    PLAYER DATA & WEBHOOK INTEGRATION VISION
+================================================================================
+
+PURPOSE
+-------
+Seamless client lifecycle management: Lead → Client → Support
+Connect Minecraft server with external world (CRM-like functionality)
+
+
+================================================================================
+1. ENHANCED PLAYER DATA MODEL
+================================================================================
+
+Current fields (in overhead.yml):
+  - overhead_name      : String (display name above head)
+  - cc                 : long (Courage Coins)
+  - rank               : int (0-7 rank level)
+  - quests             : List<String> (completed quest instance IDs)
+  - phone              : String
+  - notes              : String
+
+New fields to add:
+  - email              : String
+  - birthdate          : String (dd/mm/yyyy format)
+  - client_status      : enum [lead, client, past-client] (default: lead)
+  - verified           : boolean (default: false)
+
+Data relationships:
+  → One email/phone can have MULTIPLE players (siblings under same parent)
+  → Player UUID is the unique identifier
+  → Email is for contact, NOT for unique identification
+
+
+================================================================================
+2. PLAYER REGISTRATION FLOW (MANUAL VERIFICATION)
+================================================================================
+
+Player joins server (new player, verified=false):
+  1. Teleported to Verification World (isolated area)
+  2. Player CANNOT:
+     - Chat
+     - Voice chat (OpenAudioMc)
+     - Interact with anything
+     - See other players
+  3. Player CAN:
+     - Look around
+     - Use writable book to enter phone + email
+  4. Player fills writable book with contact info
+  5. Data saved automatically
+  6. Player waits for approval
+  7. Teacher/OP runs: /overhead player verify <player>
+  8. Player teleported to main world → can play!
+
+Why manual verification:
+  - Simpler implementation
+  - Teacher reviews each new student
+  - No email automation complexity
+  - Can add automated email OTP later if needed
+
+DEFERRED (for future):
+  - Email OTP verification
+  - Pre-registration system
+  - Sibling auto-detection
+
+
+================================================================================
+3. WEBHOOK OUT (Plugin → GHL/Make)
+================================================================================
+
+Existing /overhead send command, enhanced with new fields:
+
+Payload:
+  {
+    "uuid": "550e8400-e29b-41d4-a716-446655440000",
+    "username": "YonatanGamer",
+    "overhead_name": "יונתן",
+    "phone": "058-1234567",
+    "email": "parent@email.com",
+    "birthdate": "15/03/2012",
+    "client_status": "client",
+    "verified": true,
+    "cc": 150,
+    "rank": 2,
+    "function_name": "update",
+    "note": "..."
+  }
+
+
+================================================================================
+4. WEBHOOK IN (GHL/Make → Plugin)
+================================================================================
+
+HTTP POST to server:8765/webhook
+
+Update player:
+  {
+    "api_key": "secret",
+    "action": "update_player",
+    "player_uuid": "...",
+    "fields": {
+      "email": "new@email.com",
+      "client_status": "client",
+      "verified": true
+    }
+  }
+
+Add courage coins:
+  {
+    "api_key": "secret",
+    "action": "add_cc",
+    "player_uuid": "...",
+    "amount": 50
+  }
+
+Run command:
+  {
+    "api_key": "secret",
+    "action": "run_command",
+    "command": "give YonatanGamer diamond 1",
+    "as": "console"
+  }
+
+Security:
+  → API key required for ALL incoming webhooks
+  → Key stored in config.yml, never exposed
+  → Log all webhook actions for audit trail
+  
+  BLOCKED commands (even with valid API key):
+    - /stop, /op, /ban, /reload
+  
+  ALLOWED:
+    - /whitelist (needed for player management)
+
+
+================================================================================
+5. ACCESS CONTROL (SIMPLIFIED FOR MVP)
+================================================================================
+
+For MVP:
+  verified = false  →  Stuck in Verification World, no play
+  verified = true   →  Can play normally
+
+DEFERRED:
+  - client_status permissions (lead vs client vs past-client)
+  - Premium features for clients only
+  - Open event mode
+
+
+================================================================================
+6. UNVERIFIED PLAYER RESTRICTIONS
+================================================================================
+
+Unverified player CAN ONLY:
+  - Look around in Verification World
+  - Use writable book to enter contact info
+  - Log off
+
+Unverified player CANNOT:
+  - Chat (AsyncChatEvent cancelled)
+  - Voice chat (OpenAudioMc blocked)
+  - See other players (hidden from each other)
+  - Interact with blocks/items (events cancelled)
+  - Leave Verification World
+  - Do anything else
+
+Verification World features:
+  - Isolated area (separate world or designated area)
+  - Complete isolation for SAFETY (prevent predators)
+  - Writable book provided for data input
+  - Clear instructions displayed
+
+
+================================================================================
+7. IMPLEMENTATION PHASES
+================================================================================
+
+Phase 1: Player Data Model
+  - Add new HashMaps (email, birthdate, client_status, verified)
+  - Update loadData()/saveData() with backup before save
+  - Add commands: /overhead player info|set|verify
+  - Existing players in overhead.yml → set verified=true, client_status=client
+
+Phase 2: Unverified Player Isolation
+  - Join handler: check verified, teleport if false
+  - Block chat, voice chat, interactions
+  - Hide players from each other in Verification World
+  - Writable book for phone + email input
+  - /overhead player verify command teleports to main world
+
+Phase 3: Webhook Out
+  - Add new fields to existing webhook payload
+  - Test with GHL
+
+Phase 4: Webhook In
+  - HTTP server (port 8765)
+  - API key authentication
+  - Actions: update_player, add_cc, run_command
+  - Test with Make/GHL
+
+DEFERRED:
+  - Email OTP verification
+  - Pre-registration system
+  - Template system
+  - Open event mode
+  - Complex client_status permissions
+
+
+================================================================================
+8. ARCHITECTURE OVERVIEW
+================================================================================
+
+                    ┌─────────────────────────────────────────┐
+                    │            MINECRAFT SERVER             │
+                    │                                         │
+  GoHighLevel ◄─────┤  OverheadCursor Plugin                  │
+  (Email/WhatsApp)  │    ├── HTTP Server (port 8765)  ◄───────┼─── Make/GHL webhooks
+                    │    ├── overhead.yml (player data)       │
+                    │    └── Commands (/overhead, /lesson)    │
+                    │                                         │
+                    └─────────────────────────────────────────┘
+
+Data flow - OUTBOUND:
+  1. Admin runs /overhead send <player> <function> [note]
+  2. Plugin builds JSON with all player fields
+  3. Plugin POSTs to GoHighLevel webhook URL
+  4. GHL sends email/WhatsApp to player
+
+Data flow - INBOUND:
+  1. Make/GHL POSTs to http://server:8765/webhook
+  2. Plugin validates API key header
+  3. Plugin parses action (update_player/add_cc/run_command)
+  4. Plugin updates in-memory data + saves to YAML
+
+
+================================================================================
+9. STORAGE APPROACH
+================================================================================
+
+Keep YAML (overhead.yml):
+  - Already working, scales fine for 2500 users
+  - File size: ~300KB for 2500 players
+  - Load time: <1 second
+  - All data in memory (fast lookups)
+
+Backup protection:
+  - Copy overhead.yml → overhead.yml.backup before each save
+  - If save corrupts, previous version available
+
+No SQLite needed for MVP.
+
+
+================================================================================
+10. TECHNICAL CONFIG
+================================================================================
+
+Config values (config.yml):
+  webhook:
+    api_key: "your-secret-key-here"
+    port: 8765
+    ghl_url: "https://..."
+  
+  verification:
+    world: "verification_world"
+    spawn: "0,64,0"
+  
+  server:
+    address: "45.43.163.61:25555"
+
+Contact info:
+  - Phone: 058-6210995 (WhatsApp only)
+  - Website: www.futureacademy.co.il
+  - Email: support@go.tamirnahor.com
+  - Dashboard: https://www.futureacademy.co.il/dashboard
+
+
+================================================================================
+11. COMMANDS
+================================================================================
+
+Player data commands:
+  /overhead player info <player>
+  /overhead player set <player> <field> <value>
+  /overhead player verify <player>
+
+Webhook command (existing, enhanced):
+  /overhead send <player> <function> [note]
+
+Fields for set command:
+  - email
+  - birthdate
+  - client_status (lead|client|past-client)
+  - verified (true|false)
+  - phone
+  - notes
+
+
+================================================================================
+12. PLUGIN + DASHBOARD ARCHITECTURE
+================================================================================
+
+Setup:
+  - Plugin: Minecraft server (Java, YAML files)
+  - Dashboard: Next.js + Supabase (www.futureacademy.co.il/dashboard)
+  - Sync: Webhooks in both directions
+
+Why separate:
+  - Plugin needs fast, local data (YAML → memory)
+  - Dashboard is web-optimized (Supabase)
+  - If plugin loses internet, it still works
+
+Webhook sync:
+  Plugin → Dashboard:
+    - Player joins first time
+    - Player verified
+    - Lesson completed
+    - CC balance changes
+  
+  Dashboard → Plugin:
+    - Form submitted (award CC, items)
+    - Parent updates child info
+
+
+================================================================================
+13. REMAINING QUESTIONS
+================================================================================
+
+[ ] Verification World design:
+    - Theme preference? (Future Tech recommended)
+    - Need build instructions?
+
+[ ] GHL webhook URL:
+    - To be provided for webhook out
+
+
+================================================================================
+14. DRAFT FILES
+================================================================================
+
+Still useful:
+  drafts/in_game_messages.yml         - Hebrew messages (updated for manual flow)
+  drafts/verification_world_design.md - World design specs
+  drafts/lesson_summary_email.html    - For future use
+  drafts/welcome_new_client_email.html - For future use
+
+No longer needed (email OTP deferred):
+  drafts/verification_email.html
+  drafts/thank_you_page.html
+  drafts/username_mismatch_page.html
+  drafts/samples/*_sample.html
+
+Master task list: MASTER_TASKS.md
+
+
+================================================================================

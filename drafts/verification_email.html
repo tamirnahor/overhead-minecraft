@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>אימות חשבון - English Room</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+            background-color: #f5f5f5;
+            margin: 0;
+            padding: 20px;
+            direction: rtl;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px 30px;
+            text-align: center;
+        }
+        .header h1 {
+            color: white;
+            margin: 0;
+            font-size: 28px;
+        }
+        .header .subtitle {
+            color: rgba(255,255,255,0.9);
+            margin-top: 10px;
+            font-size: 16px;
+        }
+        .content {
+            padding: 40px 30px;
+        }
+        .greeting {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .message {
+            color: #555;
+            line-height: 1.8;
+            font-size: 16px;
+            margin-bottom: 30px;
+        }
+        .button-container {
+            text-align: center;
+            margin: 30px 0;
+        }
+        .verify-button {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            padding: 16px 40px;
+            border-radius: 30px;
+            font-size: 18px;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        .warning {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+            color: #856404;
+            font-size: 14px;
+        }
+        .footer {
+            background: #f8f9fa;
+            padding: 20px 30px;
+            text-align: center;
+            color: #888;
+            font-size: 14px;
+        }
+        .player-info {
+            background: #f0f4ff;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        .player-info strong {
+            color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎮 English Room</h1>
+            <div class="subtitle">אימות חשבון מיינקראפט</div>
+        </div>
+        
+        <div class="content">
+            <div class="greeting">שלום להורי {{player_name}}! 👋</div>
+            
+            <div class="message">
+                הילד/ה שלכם מנסה להתחבר לשרת המיינקראפט של English Room.
+                <br><br>
+                כדי לאשר את החיבור ולאפשר לילד/ה להשתתף בפעילויות, 
+                אנא לחצו על הכפתור למטה.
+            </div>
+            
+            <div class="player-info">
+                <strong>שם משתמש:</strong> {{username}}<br>
+                <strong>אימייל:</strong> {{email}}
+            </div>
+            
+            <div class="button-container">
+                <a href="{{verification_link}}" class="verify-button">
+                    ✓ אישור והתחברות
+                </a>
+            </div>
+            
+            <div class="warning">
+                ⏰ <strong>שימו לב:</strong> הקישור תקף ל-24 שעות בלבד.
+                <br>
+                אם לא לחצתם בזמן, הילד/ה יצטרכו לבקש מייל אימות חדש.
+            </div>
+        </div>
+        
+        <div class="footer">
+            תמיר נהור | Future Academy
+            <br>
+            058-6210995 (וואטסאפ בלבד) | www.futureacademy.co.il
+        </div>
+    </div>
+</body>
+</html>
+
+<!--
+TEMPLATE VARIABLES:
+{{player_name}}      - Display name of the player
+{{username}}         - Minecraft username
+{{email}}            - Parent's email address
+{{verification_link}} - Full verification URL with token
+
+EMAIL METADATA:
+Subject: אימות חשבון מיינקראפט - {{username}}
+From: תמיר נהור <support@go.tamirnahor.com>
+Reply-To: support@go.tamirnahor.com
+-->
+

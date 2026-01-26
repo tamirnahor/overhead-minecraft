@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>הצטיינות בשיעור!</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+            background-color: #fffbeb;
+            margin: 0;
+            padding: 20px;
+            direction: rtl;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+        }
+        .header {
+            background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 50%, #fcd34d 100%);
+            padding: 50px 30px;
+            text-align: center;
+            position: relative;
+        }
+        .header::before {
+            content: "✨";
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            font-size: 30px;
+            animation: sparkle 1.5s infinite;
+        }
+        .header::after {
+            content: "✨";
+            position: absolute;
+            top: 20px;
+            left: 30px;
+            font-size: 30px;
+            animation: sparkle 1.5s infinite 0.5s;
+        }
+        @keyframes sparkle {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+        .header .trophy {
+            font-size: 64px;
+            margin-bottom: 15px;
+            text-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+        .header h1 {
+            color: #78350f;
+            margin: 0;
+            font-size: 28px;
+        }
+        .header .subtitle {
+            color: #92400e;
+            margin-top: 10px;
+            font-size: 18px;
+            font-weight: 500;
+        }
+        .content {
+            padding: 40px 30px;
+        }
+        .greeting {
+            font-size: 22px;
+            color: #1e293b;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        .message {
+            color: #475569;
+            line-height: 1.9;
+            font-size: 16px;
+            margin-bottom: 25px;
+        }
+        .excellence-card {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            text-align: center;
+            border: 3px solid #f59e0b;
+            position: relative;
+        }
+        .excellence-card .star-left,
+        .excellence-card .star-right {
+            position: absolute;
+            top: -15px;
+            font-size: 30px;
+        }
+        .excellence-card .star-left { right: 20px; }
+        .excellence-card .star-right { left: 20px; }
+        .excellence-value {
+            font-size: 26px;
+            color: #92400e;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        .excellence-label {
+            font-size: 14px;
+            color: #b45309;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+        }
+        .teacher-note {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            text-align: right;
+        }
+        .teacher-note h4 {
+            color: #78350f;
+            margin: 0 0 10px 0;
+            font-size: 14px;
+        }
+        .teacher-note p {
+            color: #1e293b;
+            margin: 0;
+            font-size: 16px;
+            line-height: 1.7;
+            font-style: italic;
+        }
+        .quote-mark {
+            color: #fbbf24;
+            font-size: 24px;
+            font-family: Georgia, serif;
+        }
+        .info-box {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 25px 0;
+        }
+        .info-item {
+            display: flex;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+        .info-item:last-child {
+            margin-bottom: 0;
+        }
+        .info-label {
+            color: #64748b;
+            min-width: 100px;
+            font-size: 14px;
+        }
+        .info-value {
+            color: #1e293b;
+            font-weight: 600;
+            font-size: 15px;
+        }
+        .cta-section {
+            text-align: center;
+            margin: 35px 0;
+        }
+        .cta-button {
+            display: inline-block;
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+            text-decoration: none;
+            padding: 16px 40px;
+            border-radius: 30px;
+            font-size: 17px;
+            font-weight: bold;
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
+        }
+        .encouragement {
+            background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            margin-top: 25px;
+            border: 1px solid #6ee7b7;
+        }
+        .encouragement p {
+            color: #047857;
+            margin: 0;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+        .footer {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            padding: 30px;
+            text-align: center;
+        }
+        .footer .brand {
+            color: #f59e0b;
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+        .footer .tagline {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+        .footer .partnership {
+            color: #94a3b8;
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+        .footer .contact {
+            color: #64748b;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="trophy">🏆</div>
+            <h1>{{overhead_name}} הצטיין/ה בשיעור!</h1>
+            <div class="subtitle">רגע לגאווה ב-Future Academy</div>
+        </div>
+        
+        <div class="content">
+            <div class="greeting">שלום להורי {{overhead_name}}! 👋</div>
+            
+            <div class="message">
+                אנחנו נרגשים לשתף אתכם שהיום בשיעור, {{overhead_name}} הפגין/ה התנהגות יוצאת דופן 
+                שראויה להכרה מיוחדת!
+            </div>
+            
+            <div class="excellence-card">
+                <span class="star-left">⭐</span>
+                <span class="star-right">⭐</span>
+                <div class="excellence-label">הערך שהוכח</div>
+                <div class="excellence-value">{{excellence_label}}</div>
+                
+                <div class="teacher-note">
+                    <h4>💬 מילות המורה:</h4>
+                    <p>
+                        <span class="quote-mark">"</span>
+                        {{excellence_reason}}
+                        <span class="quote-mark">"</span>
+                    </p>
+                </div>
+            </div>
+            
+            <div class="info-box">
+                <div class="info-item">
+                    <span class="info-label">שם הילד/ה:</span>
+                    <span class="info-value">{{overhead_name}}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">שם משתמש:</span>
+                    <span class="info-value">{{username}}</span>
+                </div>
+            </div>
+            
+            <div class="cta-section">
+                <a href="{{dashboard_url}}" class="cta-button">
+                    📊 צפייה בכל ההישגים
+                </a>
+            </div>
+            
+            <div class="encouragement">
+                <p>
+                    🌟 רגעים כאלה בונים ביטחון עצמי!
+                    <br>
+                    מומלץ לחגוג את ההצלחה הזו עם {{overhead_name}} ולהראות לו/ה כמה אתם גאים.
+                </p>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <div class="brand">Future Academy - אקדמית גיבורי העתיד</div>
+            <div class="tagline">העצמה לילדים והורים</div>
+            <div class="partnership">בשיתוף אינגליש רום בע"מ - המקום של הילדים</div>
+            <div class="contact">
+                תמיר נהור | 058-6210995 (וואטסאפ בלבד)
+                <br>
+                www.futureacademy.co.il
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+

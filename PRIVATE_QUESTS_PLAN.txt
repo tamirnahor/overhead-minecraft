@@ -1,0 +1,285 @@
+================================================================================
+                     PRIVATE QUESTS SYSTEM - IMPLEMENTATION PLAN
+================================================================================
+
+================================================================================
+OVERVIEW
+================================================================================
+
+Command Format:
+  /overhead privateQuest <target> <private_quest_id> [parameters]
+
+Target Selectors (using Bukkit.selectEntities):
+  - player_name   → Single player by name
+  - @a            → All online players
+  - @p            → Nearest player
+  - @s            run as player
+  - @a[distance=..50] → All players within 50 blocks
+
+Examples:
+  /overhead privateQuest Steve welcome_quest
+  /overhead privateQuest @a daily_challenge
+  /overhead privateQuest @a[distance=..100] proximity_event [id:123,reward:bonus]
+
+================================================================================
+FILE STRUCTURE
+================================================================================
+
+Server Location:
+  /home/container/plugins/OverheadCursor/private_quests/
+    └── <quest_id>.yml
+    └── <quest_id>.yml
+    └── ...
+
+Example Quest File (private_quests/welcome_quest.yml):
+--------------------------------------------------------------------------------
+# Quest metadata
+id: welcome_quest
+name: "משימת קבלת פנים"
+description: "ברוכים הבאים לשרת!"
+one_time: true                    # Can only be completed once per player
+cooldown: 0                       # Cooldown in seconds (0 = no cooldown)
+
+# Command chain to execute (similar to lessongui)
+commands:
+  - title {{overhead_name}} title "&6ברוכים הבאים!" subtitle "&e{{overhead_name}}"
+  - wait 2
+  - playsound minecraft:entity.player.levelup master @s ~ ~ ~ 1 1
+  - give @s diamond 5
+  - overhead cc add @s 100
+  - wait 1
+  - tellraw @s {"text":"קיבלת 100 מטבעות אומץ!","color":"green"}
+
+# Optional: Rewards section (auto-tracked, alternative to inline commands)
+rewards:
+  cc: 100
+  items:
+    - material: DIAMOND
+      amount: 5
+    - material: GOLDEN_APPLE
+      amount: 2
+
+# Optional: Messages with placeholders
+messages:
+  start: "&6ברוכים הבאים, {{overhead_name}}!"
+  complete: "&aהשלמת את המשימה! יש לך עכשיו {{cc}} מטבעות."
+  already_completed: "&cכבר השלמת את המשימה הזו."
+  on_cooldown: "&eנותרו עוד {{cooldown_remaining}} שניות עד שתוכל לבצע שוב."
+
+--------------------------------------------------------------------------------
+
+================================================================================
+PLACEHOLDERS (from overhead.yml player data)
+================================================================================
+
+Available Placeholders:
+  {{player_name}}      → Minecraft username
+  {{uuid}}             → Player UUID
+  {{overhead_name}}    → Display name from overhead
+  {{cc}}               → Courage Coins balance
+  {{rank}}             → Rank level (0-10)
+  {{rank_name}}        → Rank display name
+  {{email}}            → Player email (if set)
+  {{phone}}            → Player phone (if set)
+  {{birthdate}}        → Player birthdate (if set)
+  {{client_status}}    → lead/active/inactive
+  {{verified}}         → true/false
+  {{notes}}            → Player notes
+  {{quests_count}}     → Number of completed quests
+
+Parameter Placeholders (from command invocation):
+  {{param:id}}         → Value passed via id:123 in command
+  {{param:reward}}     → Value passed via reward:bonus in command
+  {{param:*}}          → Any custom parameter passed
+
+================================================================================
+COMMAND CHAIN FEATURES
+================================================================================
+
+1. Wait Command:
+   wait <seconds>      → Delay next command by X seconds
+
+2. Player-Scoped Commands:
+   Commands with @s will execute for the target player
+   Commands with ** will replace with player name (existing pattern)
+
+3. Console vs Player Execution:
+   By default: Commands run as CONSOLE with player context
+   Prefix "player:" to run as player: "player:say Hello!"
+
+4. Conditional Commands (OPTIONAL - Phase 2):
+   if cc>=100: give @s diamond 1
+   if rank>=5: broadcast {{overhead_name}} reached rank 5!
+   if verified: tellraw @s {"text":"מאומת!","color":"green"}
+
+================================================================================
+CLASSES TO CREATE
+================================================================================
+
+Package: com.englishroom.overhead.privatequest
+
+1. PrivateQuestDefinition.java
+   - Model class for quest YML structure
+   - Fields: id, name, description, oneTime, cooldown, commands, rewards, messages
+
+2. PrivateQuestRepository.java
+   - Loads all .yml files from private_quests/ folder
+   - Hot-reload support
+   - Methods: load(), reload(), getQuest(id), getAllQuests()
+
+3. PrivateQuestPlayerState.java
+   - Tracks per-player completion status
+   - Fields: completedQuests (Set<String>), lastCompletionTime (Map<String, Long>)
+
+4. PrivateQuestStateRepository.java
+   - Persists player state to private_quest_state.yml
+   - Methods: load(), save(), hasCompleted(uuid, questId), markCompleted(), getCooldownRemaining()
+
+5. PrivateQuestService.java
+   - Core logic for executing quests
+   - Placeholder replacement
+   - Command chain execution with delays
+   - Cooldown/one-time checks
+
+6. PrivateQuestCommand.java
+   - Command handler for /overhead privateQuest
+   - Tab completion for quest IDs and selectors
+   - Parameter parsing (id:value,id:value format)
+
+================================================================================
+INTEGRATION POINTS
+================================================================================
+
+1. OverheadCursorPlugin.java:
+   - Add PrivateQuestRepository and PrivateQuestService fields
+   - Initialize in onEnable()
+   - Add privateQuest case to command switch
+
+2. Tab Completion:
+   - Quest IDs from repository
+   - Player names and selectors
+   - Parameter suggestions
+
+3. Reload Command:
+   /overhead reload privateQuests   → Reload quest definitions
+
+================================================================================
+IMPLEMENTATION PHASES
+================================================================================
+
+PHASE 1 - Core Structure (Est: 2-3 hours)
+-----------------------------------------
+- [ ] Create PrivateQuestDefinition model
+- [ ] Create PrivateQuestRepository (YML loading)
+- [ ] Create PrivateQuestPlayerState model
+- [ ] Create PrivateQuestStateRepository
+- [ ] Basic folder setup in plugin enable
+
+PHASE 2 - Service & Execution (Est: 2-3 hours)
+----------------------------------------------
+- [ ] Create PrivateQuestService
+- [ ] Implement placeholder replacement using plugin methods
+- [ ] Implement command chain execution with delays
+- [ ] Implement one-time and cooldown checks
+
+PHASE 3 - Command Integration (Est: 1-2 hours)
+----------------------------------------------
+- [ ] Add privateQuest subcommand to OverheadCursorPlugin
+- [ ] Implement tab completion
+- [ ] Parameter parsing (id:value format)
+- [ ] Selector support (@a, @p, @a[distance=..])
+
+PHASE 4 - Rewards & Messages (Est: 1-2 hours)
+---------------------------------------------
+- [ ] Implement rewards section processing
+- [ ] Implement messages section with placeholders
+- [ ] Title/actionbar display for quest events
+
+PHASE 5 - Testing & Polish (Est: 1 hour)
+----------------------------------------
+- [ ] Create sample quest files
+- [ ] Test all selector types
+- [ ] Test cooldown and one-time logic
+- [ ] Add reload support
+
+================================================================================
+SAMPLE QUEST FILES TO CREATE
+================================================================================
+
+1. welcome_quest.yml - First-time player greeting
+2. daily_bonus.yml - Daily login reward (24h cooldown)
+3. proximity_challenge.yml - Event for nearby players
+4. achievement_unlock.yml - Generic achievement with params
+
+================================================================================
+CLARIFICATION QUESTIONS
+================================================================================
+
+1. QUEST EXECUTION MODE:
+   Should commands run as CONSOLE (default) or as the target PLAYER?
+   - Console: More power, can use any command
+   - Player: Respects permissions, safer
+   - Mixed: Allow prefix "console:" or "player:" per command?
+
+2. PARAMETER FORMAT:
+   You wrote: [id:{value},id:{value},...]
+   Did you mean this exact format?
+   Examples:
+     a) /overhead privateQuest @a daily_quest id:123,bonus:50
+     b) /overhead privateQuest @a daily_quest id=123 bonus=50
+     c) /overhead privateQuest @a daily_quest {id:123,bonus:50}
+   Which format do you prefer?
+
+3. ONE-TIME vs REPEATABLE:
+   Should quests be one-time by default, or repeatable by default?
+   (Can be overridden per quest file)
+
+4. COOLDOWN SCOPE:
+   Should cooldown be:
+   - Per-player (each player has their own cooldown)?
+   - Global (once triggered, all players must wait)?
+
+5. REWARDS SECTION:
+   Do you want a dedicated "rewards:" section that auto-tracks and gives rewards,
+   OR prefer everything via the commands: list?
+   (Dedicated section would auto-save, prevent duplicates, etc.)
+
+6. COMPLETION TRACKING:
+   Should completion be tracked in:
+   - A new file: private_quest_state.yml (per-player completions)
+   - Added to existing overhead.yml under each player
+   - Separate file per player in private_quest_state/ folder
+
+7. EXISTING QUEST SYSTEM:
+   You have QuestManager already for "courage quests" (heros_breath, etc.)
+   Should private quests be:
+   - Completely separate system (recommended - cleaner)
+   - Integrated with existing QuestManager
+   - Replace existing quest system
+
+8. ERROR HANDLING:
+   When a quest fails (bad command, player offline mid-chain):
+   - Log and continue with remaining commands?
+   - Abort entire quest?
+   - Rollback rewards if any commands fail?
+
+9. PERMISSION NODE:
+   What permission should be required to run /overhead privateQuest?
+   - overhead.privatequest (new)
+   - overhead.admin (existing)
+   - Op-only (no permission check)
+
+10. HOT RELOAD:
+    Should editing a YML file auto-reload it, or require /overhead reload?
+
+================================================================================
+NOTES
+================================================================================
+
+- The system is designed similar to lessongui but for individual player quests
+- Supports all existing overhead.yml player data for placeholders
+- Uses Paper's async scheduler for delays to avoid blocking
+- YML format chosen over JSON for easier server-side editing via panel
+
+================================================================================
+

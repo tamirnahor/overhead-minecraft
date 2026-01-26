@@ -1,0 +1,13 @@
+[
+  {
+    "name": "parkour",
+    "location": "0.5, 80.0, 0.5, 0.0, 0.0",
+    "Icon": "emerald_block"
+  },
+  {
+    "name": "training",
+    "location": "10.5, 75.0, 10.5, 0.0, 0.0",
+    "Icon": "diamond_block"
+  }
+]
+

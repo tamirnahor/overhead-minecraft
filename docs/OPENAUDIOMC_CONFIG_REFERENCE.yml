@@ -1,0 +1,377 @@
+# OpenAudioMc Config Reference
+# Location on server: /home/container/plugins/OpenAudioMc/config.yml
+# Last updated: January 2026
+
+# ============================================================================
+# KEY SETTINGS FOR CLASSROOM USE
+# ============================================================================
+#
+# voicechat-moderation-support: true    # REQUIRED - enables /oa voice mod
+# voicechat-moderation-duration: 120    # Timeout in seconds (2 minutes default)
+# voicechat-radius: 45                  # Proximity distance in blocks
+# enable-channel-command: true          # Enables /channel command
+# voicechat-announcements: true         # Notify players of others entering/leaving
+#
+# STATIC CHANNELS (for classroom groups):
+# - survival (permission: channels.survival)
+# - off-topic (permission: channels.offtopic)  
+# - staff-chat (permission: channels.staffchat)
+# - admin-chat (permission: channels.adminchat, hidden from non-permitted)
+#
+# VOICE FILTERS (vc-filter section):
+# - require-same-gamemode: false
+# - require-common-team: false
+# - require-no-channel: false
+#
+# ============================================================================
+
+messages:
+
+  # The message a client gets when they are not connected but a sound got triggered. this can be disabled under settings
+  suggest-connection: '&7&oYou are currently missing out on some sounds! connect with the audio client via /audio'
+
+  # The message a client receives when a URL is being prepared for them to open the web client
+  preparing-session: '&7&oGenerating audio session..'
+
+  # The message the client gets when executing /audio of joins (if send-on-join is enabled)
+  click-to-connect: '\n&b&lClick &ahere&b&l to open the Web Client!\n&3This lets you use &dProximity Voice Chat&3 and in-game &daudio&3!\n '
+  # an alternate version of this message for bedrock users
+  connect-prompt-bedrock: '\n&b&lThis server supports &aProximity Voice Chat&b&l!\n&b&lGo to {domain} in your web-browser to get started.\n '
+
+  # The message a player receives when a session error occurs
+  session-error: '&cAn error occurred while generating your audio session. please report the problem and try again later.'
+
+  # A hover message for the click-to-connect message, only appears right before clicking when you mouse over it
+  click-to-connect-hover: '&6Minecraft will prompt you to open the web client when you click this message'
+
+  # The message the client gets when their audio link has expired
+  click-link-expired: '&3Your link to the audio client has expired. Use &b/audio&3 to request a new one.'
+
+  # The message a client gets when their web-client has been opened
+  client-opened: '&2&oYou are now connected with the audio client!'
+
+  # The message a client gets when their web-client has been closed
+  client-closed: '&c&oYour audio session has been ended'
+
+  # The message a client gets as warning that they are already connected
+  client-already-connected: '&cYou are already connected to the web client'
+
+  # Prints the client volume when /volume is ran without arguments
+  client-volume: '&6Your current volume is __amount__%&7 (TIP: use /volume 40 to set your volume to 40%)'
+
+  # The message a client gets as confirmation for executing /volume or /vol
+  client-volume-change: '&6Your volume has been changed to __amount__%'
+
+  # The message a client gets as warning that they messed up /volume or /vol
+  client-volume-invalid: '&4You must enter a number between 0 and 100'
+
+  # The message a client gets as warning that they aren't even connected
+  client-not-connected: '&4You need to be connected to the web client to be able to do that'
+
+  # The message a client gets when they need to be connected to voice chat to do something
+  voice-not-connected: '&4An active Voice connection is required to execute this command'
+
+  # The message a client receives when they entered an area where voicechat is disabled
+  voice-disabled-here: '&7&oVoice chat has been temporarily disabled in this area'
+
+  # The message a client receives when they entered an area where voicechat is enabled again
+  voice-reenabled-here: '&7&oYour voice chat has been re-enabled'
+
+  # Message a player receives when opting into voicechat
+  voicechat-enabled: '&7&oYour voicechat has been enabled!'
+
+  # Messages a player receives when a player joined their voicechat range
+  voicechat-added-user: '&7&o%name appeared in voice chat range'
+  voicechat-added-users: '&7&o%name and %count others appeared in voice chat range'
+
+  # Messages a player receives when a player got out of their voice chat range
+  voicechat-removed-user: '&7&o%name left your voice chat'
+  voicechat-removed-users: '&7&o%name and %count others left your voice chat'
+
+  # Message a player receives when their microphone is muted
+  voicechat-mic-mute: '&7&oYour microphone is now &c&omuted'
+
+  # Message a player receives when their microphone is unmuted
+  voicechat-mic-unmute: '&7&oYour microphone is now &2&ounmuted'
+
+  # Message a player receives when their voicechat is deafened
+  voicechat-deafen: '&7&oYou are now &c&odeafened'
+
+  # Message a player receives when their voicechat is undeafened
+  voicechat-undeafen: '&7&oYou are now &2&oundeafened'
+
+  # Message a player receives when voicechat runs into a technical issue
+  voicechat-service-unstable: '&7&oWarning: we ran into one or more problems with the voice service.. please hold on while we try to recover your beautiful voice.'
+
+  # Message a player receives when the voicechat is back online again
+  voicechat-service-recovered: '&7&oYour voicechat session got successfully recovered'
+
+  # A message players will periodically receive when they are not connected to voice chat,
+  # but others in their vicinity are. The minimum interval and range can be configured in the options section,
+  # or you can disable it entirely by following the settings below.
+  voicechat-players-in-vicinity: '&7&oGet social! Other players in your vicinity are using voice chat - join them and communicate. Use &b/audio&7&o to connect.'
+
+  # The message a channel owner receives when their chanel has been abandoned
+  voicechat-channel-abandoned: '&7&oYour voicechat channel has been abandoned and got removed'
+
+  # The message a player receives when they are kicked from a voicechat channel
+  # This gets triggered when they were forcefully removed from a channel, for example when it gets deleted
+  voicechat-channel-kicked: '&7&oYou have been kicked from the voicechat channel'
+
+  # The message a player receives when they are invited to a voicechat channel
+  voicechat-channel-invited: ' \n&b&lYou have been invited to a voice chat channel!\n&3Click &ahere&3 to join &d{channel}&3 by &d{inviter}&3!\n&7&oYou have 30 seconds  to accept the invitation.\n '
+
+  # Error message seen by players when the command is executed through anything other than chat
+  voicechat-channel-not-a-player: '&cOnly players can use this command'
+
+  # Seen when a player tries to join or create a channel with an invalid name
+  voicechat-channel-name-unknown: '&cPlease enter a valid channel name'
+
+  # Error seen when a player tries to join a channel that doesn't exist
+  voicechat-channel-name-not-found: '&cThe channel you are trying to join does not exist'
+
+  # Error seen when a player tries to create a channel with a name that already exists
+  voicechat-channel-name-already-exists: '&cA channel with that name already exists'
+
+  # Validation message after creating a new channel
+  voicechat-channel-created: '&7&oSuccessfully created the voice chat channel &d{channel}'
+
+  # Message a player receives while trying to create or join a channel while already in one
+  voicechat-channel-already-in: '&cYou are already in a voice chat channel, please leave it first'
+
+  # A message a player receives after accepting an invitation to a voicechat channel
+  voicechat-channel-joined: '&7&oYou have joined the voice chat channel &d{channel}'
+
+  # The type name for a channel which is created by a user
+  voicechat-channel-type-user: 'Private Temporary Channel'
+
+  # The type name for a static channel without a permission requirement
+  voicechat-channel-type-static: 'Public Channel'
+
+  # The type name for a static channel with a permission requirement
+  voicechat-channel-type-static-permission: 'Private Channel'
+
+  # The message a player receives when they try to join a non-static channel without the required permission to bypass the invite
+  voicechat-channel-invite-only: '&7&oThis channel is invite only, you need to be invited to join. Ask {owner} to invite you.'
+
+  # The message a player receives when they try to join a channel but miss the required permission
+  voicechat-channel-no-permission-to-join: '&cYou do not have permission to join this channel'
+
+  # A message a player receives after running a command while not in a voicechat channel
+  voicechat-channel-not-a-member: '&cYou can only perform this action if you are a member of the channel'
+
+  # A message a player receives while trying to invite someone to a channel they do not own
+  voicechat-channel-not-owner: '&cOnly the creator of the channel can do this'
+
+  # A message a player receives while trying to invite an invalid player
+  voicechat-channel-player-not-found: '&cThe player you are trying to invite is not online'
+
+  # A message a player receives after trying to invite someone who is already in another channel
+  voicechat-channel-player-already-in-channel: '&cThe player you are trying to invite is already in a voice chat channel'
+
+  # A message a player receives after trying to invite someone who is not connected to voice chat
+  voicechat-target-not-connected: '&cThe player you are trying to invite is not connected to voice chat, please ask them to connect first'
+
+  # Good job! the invitation was sent
+  voicechat-target-invitation-sent: '&7&oAn invitation has been sent to {player}'
+  voicechat-target-invitation-expired: '&7&oThe invitation to {player} has expired'
+
+  # A player receives after leaving a channel voluntarily
+  voicechat-channel-left: '&7&oYou have left the voice chat channel'
+
+  # Format messages for the channel list command
+  voicechat-channel-list-no-channels: '&7&oThere are no voice chat channels available'
+  voicechat-channel-list-header: '&7&oAvailable voice chat channels and their occupants:'
+  voicechat-channel-list-item: '&f┌ &b{channel}\n&8├─ &3{type}\n&8└─ &7&o&d{participants}&7&o'
+
+  # Header of the base /channel help command
+  voicechat-command-help-header: 'Welcome to OpenAudioMc! Please click the sub command you need help with.'
+
+  # The format most error messages will be shown in, including prefix
+  voicechat-command-error-format: '&3[&bVoice Channel&3] &c&oError: &7&o{message}'
+
+  # The following messages are for the new "revised" authentication flow.
+  token-activation-loading: '&7&oPlease wait while we activate your token..'
+  token-activation-success: '&7&oYour token has been activated! You can now use the web client.'
+  token-activation-failed: '&7&oYour token could not be activated. Please try again or double check your code.'
+
+options:
+
+  # The name prefix to look for to determine if a player is playing on bedrock edition
+  bedrock-name-prefix: '.'
+
+  # Automatic authentication for bedrock users
+  token-auto-login: false
+
+  # If set to true, the player automatically receives a link upon joining
+  send-on-join: true
+
+  # Delay in seconds before sending the link to the player
+  send-on-join-delay: 5
+
+  # If set to true, the player gets reminded to connect (see messages.suggest-connection)
+  remind-to-connect: true
+
+  # If delay in seconds between reminding to connect
+  remind-to-connect-interval: 30
+
+  # If default radius for speakers (in blocks)
+  speaker-radius: 10
+
+  # This is the maximum radius speakers can have when spawned in through the command.
+  max-speaker-radius: 75
+
+  # If set to true, speakers will sync their timecodes
+  sync-speakers: true
+
+  # If set to true, regions will sync their timecodes
+  sync-regions: true
+
+  # If set to true, regions will use priorities.
+  use-region-priority: false
+
+  # Staff will receive helpful tips and error messages
+  staff-tips: true
+
+  # The amount of resources you want to have preloaded in the client
+  preload-resources: 7
+
+  # If media files should be re-absorbed/added to the cache pool after being played once
+  replenish-preload-cache: true
+
+  # Garbage collection strategy
+  gc-strategy: DELETE
+
+  # Required distance for proximity voice chat. Must be between 5 and 200
+  voicechat-radius: 45
+
+  # Chat announcements for players to notify them of others entering/leaving their voice chat proximity
+  voicechat-announcements: true
+
+  # Changes whether to toggle your microphone while sneaking and pressing swap.
+  voicechat-toggle-mic-on-swap-and-sneak: true
+
+  # Decides if voicechat messages should go in the hotbar or chat
+  voicechat-send-messages-in-hotbar: true
+
+  # Automatically request a free voicechat license when the server starts
+  voicechat-autoclaim-on-start: true
+
+  # ============================================================================
+  # MODERATION SETTINGS (IMPORTANT FOR CLASSROOM)
+  # ============================================================================
+  
+  # Enable/disable voicechat moderation. MUST BE TRUE for /oa voice mod to work
+  voicechat-moderation-support: true
+
+  # This is the default timeout whereafter moderation mode disables itself. (in seconds)
+  voicechat-moderation-duration: 120
+
+  # Allow users to join voicechat while data is loading
+  voicechat-allow-joining-while-loading: true
+
+  # Force offline mode
+  force-offline-mode: false
+
+  # This world name will be used whenever the console executes a command that targets a world.
+  fallback-world-name: world
+
+  # Voicechat hint settings
+  voicechat-hint-enabled: true
+  voicechat-hint-interval: 120
+  voicechat-hint-range: 135
+
+  # Speaker redstone settings
+  redstone-tick-speakers: true
+  redstone-tick-speakers-interval: 5
+
+  # Ignore regions on vehicles
+  ignore-regions-on-vehicles: false
+
+  # Hydrate region media for all regions on boot
+  hydrate-regions-on-boot: true
+
+  # /channel command enabled
+  enable-channel-command: true
+
+  # Networking auto-reconnect
+  auto-reconnect: true
+
+  # Traincarts settings
+  traincarts-mute-regions: false
+  traincarts-mute-speakers: false
+
+  # Voicechat permission requirement
+  enable-voicechat-permission: false
+  join-voicechat-permission: 'voicechat.join'
+
+# ============================================================================
+# VOICE CHAT FILTERS (for controlling who can hear who)
+# ============================================================================
+vc-filter:
+
+  # When enabled, players will only be able to hear eachother if they both share the same gamemode
+  require-same-gamemode: false
+
+  # When enabled, players will only be able to hear eachother if they both share the same team
+  require-common-team: false
+
+  # When enabled, players will be excluded from *proximity* voicechat as long as they are in a channel
+  require-no-channel: false
+
+# ============================================================================
+# STATIC CHANNELS (always available, permission-based)
+# ============================================================================
+static-channels:
+
+  enabled: true
+  show-in-webclient: true
+  list:
+    - name: survival
+      permission: channels.survival
+      requirePermission: true
+
+    - name: off-topic
+      permission: channels.offtopic
+      requirePermission: true
+
+    - name: staff-chat
+      permission: channels.staffchat
+      requirePermission: true
+
+    - name: admin-chat
+      permission: channels.adminchat
+      requirePermission: true
+      requirePermissionToSee: true # hide this channel for players who don't have the permission
+
+# PlaceholderAPI
+papi:
+  client-connected: "Connected"
+  client-disconnected: "Disconnected"
+  voicechat-connected: "Connected"
+  voicechat-disconnected: "Disconnected"
+
+# CDN Configuration
+cdn:
+  preferred-bridge-port: 8050
+  timeout-seconds: 5
+  ip-overwrite: none
+  enabled: false
+  skip-validation: false
+
+# Speaker skin
+speaker-skin:
+  texture-url: https://textures.minecraft.net/texture/6a5fed371c2231879a5b4c413c94d81e139dc3c21449128333469a439d7b9561
+  profile-name: OpenAudioMc
+  profile-uuid: c0db149e-d498-4a16-8e35-93d57577589f
+
+# Redis (for multi-server sync)
+redis:
+  enabled: false
+  host: localhost
+  port: 6379
+  password: none
+  useSSL: false
+  section: event
+  sentinel-master-set: ''
+

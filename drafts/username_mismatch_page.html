@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>שמות משתמש שונים - Future Academy</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            direction: rtl;
+        }
+        .container {
+            max-width: 600px;
+            background: white;
+            border-radius: 24px;
+            padding: 50px 40px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 30px;
+            font-size: 40px;
+        }
+        h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 20px;
+        }
+        .message {
+            color: #555;
+            font-size: 18px;
+            line-height: 1.8;
+            margin-bottom: 30px;
+        }
+        .comparison {
+            background: #f8f9ff;
+            border-radius: 16px;
+            padding: 25px;
+            margin: 30px 0;
+        }
+        .comparison-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .comparison-row:last-child {
+            border-bottom: none;
+        }
+        .label {
+            color: #666;
+            font-size: 14px;
+        }
+        .value {
+            font-weight: bold;
+            color: #333;
+            font-size: 18px;
+        }
+        .old-name {
+            color: #e74c3c;
+            text-decoration: line-through;
+        }
+        .new-name {
+            color: #27ae60;
+        }
+        .buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        .btn {
+            flex: 1;
+            padding: 18px 20px;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+        .btn-replace {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-add {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+        .note {
+            margin-top: 25px;
+            color: #888;
+            font-size: 14px;
+        }
+        .footer {
+            margin-top: 30px;
+            color: #888;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="icon">🔀</div>
+        
+        <h1>נראה שיש שמות שונים במערכת</h1>
+        
+        <div class="message">
+            מצאנו רישום קיים תחת האימייל הזה עם שם משתמש אחר.
+            <br>
+            מה תרצו לעשות?
+        </div>
+        
+        <div class="comparison">
+            <div class="comparison-row">
+                <span class="label">השם הרשום:</span>
+                <span class="value old-name">{{old_username}}</span>
+            </div>
+            <div class="comparison-row">
+                <span class="label">השם החדש:</span>
+                <span class="value new-name">{{new_username}}</span>
+            </div>
+            <div class="comparison-row">
+                <span class="label">אימייל:</span>
+                <span class="value">{{email}}</span>
+            </div>
+        </div>
+        
+        <div class="buttons">
+            <a href="{{replace_url}}" class="btn btn-replace">
+                החלף שם
+            </a>
+            <a href="{{add_sibling_url}}" class="btn btn-add">
+                הוסף אח/ות חדש
+            </a>
+        </div>
+        
+        <div class="note">
+            💡 בחרו "החלף שם" אם הילד פשוט שינה שם משתמש.
+            <br>
+            בחרו "הוסף אח/ות חדש" אם זה ילד נוסף במשפחה.
+        </div>
+        
+        <div class="footer">
+            תמיר נהור | Future Academy
+            <br>
+            www.futureacademy.co.il
+        </div>
+    </div>
+</body>
+</html>
+
+<!--
+TEMPLATE VARIABLES:
+{{old_username}}    - The username from pre-registration
+{{new_username}}    - The username the player actually joined with
+{{email}}           - The parent's email
+{{replace_url}}     - URL to replace old username with new
+{{add_sibling_url}} - URL to add as new sibling
+
+This page is shown when:
+1. Parent pre-registered with username A
+2. Child joins with username B
+3. Child enters same email as pre-registration
+4. Parent clicks verification link
+5. System detects mismatch → shows this page
+-->
+

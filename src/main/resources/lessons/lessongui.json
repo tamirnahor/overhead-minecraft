@@ -1,0 +1,43 @@
+{
+  "lessons": [
+    {
+      "id": "1",
+      "command_gui": [
+        {
+          "name": "קסדה copper לכולם",
+          "commands": [
+            "/give ** copper_helmet"
+          ],
+          "icon": "copper_helmet"
+        },
+        {
+          "name": "קסדה diamomd לכולם",
+          "commands": [
+            "/give ** diamond_helmet"
+          ],
+          "icon": "diamond_helmet"
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "command_gui": [
+        {
+          "name": "קסדה copper לכולם",
+          "commands": [
+            "/give ** copper_helmet"
+          ],
+          "icon": "copper_helmet"
+        },
+        {
+          "name": "קסדה diamomd לכולם",
+          "commands": [
+            "/give ** diamond_helmet"
+          ],
+          "icon": "diamond_helmet"
+        }
+      ]
+    }
+  ]
+}
+
